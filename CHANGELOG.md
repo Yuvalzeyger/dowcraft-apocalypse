@@ -1,0 +1,83 @@
+# What changed in each build
+
+Newest first. "Tested" means an automatic test on the build machine unless it says "seen in the game".
+Most of this has had very little real play; see ROADMAP.md for what is known to be weak.
+
+## 0.28.8 (31 Dec 2026)
+- Basilisk Magnus uses UA's own numbers: a shell every 6.9 seconds, 22-block blast, 10-block minimum range, 30% damage at the edge of the blast.
+- New rule "Shells and superweapons dig craters": off, a third of the blast, or the whole blast (at most 48 blocks). Bedrock, obsidian and chests stay.
+- Superweapons land after their delay and do UA's damage in UA's proportion to health.
+- Necron Cataclysmic Obliterator and Sisters' Rein of Fire are switched off for now, together with the game enders.
+- Heroes whose model names no visible pieces (the Guard General) can now find their own weapon piece.
+- Ultimate Apocalypse is required: without it nobody can join a world, and a message says why.
+
+## 0.28.7
+- Titans and other giants turn slowly, at UA's own rate (8 to 40 degrees a second); other vehicles at most 110.
+- Muzzle flashes sit at the gun and point along the shot (seen in the game). Before, they stood in front of the soldier's face, pointing up.
+- Claws and fists in the hand point the right way (seen in the game).
+- Superweapons for every race from the building's menu: press the button, look at the target, sneak to fire.
+- Game enders hidden: Exterminatus, Planetary Exterminator, Warp Storm of World End.
+- With the pace of the war slowed down, a superweapon loads for an hour and the Magnus fires once a minute. "Boost W.O.M.D." halves the loading while it lasts.
+
+## 0.28.6
+- Superweapon buildings show their UA abilities as buttons (Guard nuclear facility first).
+- Basilisk Magnus fires its cannon.
+- The base mod's grenades and armour sets are sold only in the armoury, not in every research building.
+
+## 0.28.5
+- A held weapon with no piece on UA's model was drawn as the unit's portrait; now it is a plain weapon picture.
+
+## 0.28.4
+- `/spawn <name> [count] [mine|wild]`: any soldier, vehicle or building where you look, in creative mode or as an operator.
+- UA's rule "Instant everything" also finishes buildings without a builder and makes research, tiers and outposts instant.
+
+## 0.28.3
+- Guard Sergeant, standard bearer and Master of Ordnance showed as blocky Minecraft figures: a model they borrow animations from could not be read. Fixed.
+
+## 0.28.2
+- Crash at start fixed. Builds 0.24.0 to 0.28.1 could not start outside the build tool.
+- Every build is now started as a real server and a real client before it goes out.
+
+## 0.28.1
+- "Protect the village" sets down a whole Minecraft village near each army's first base, with its village point.
+- In that mode Orks, Daemons and Tyranids cannot trade with their village or harm it, and start with 300 Requisition and 150 Power more.
+- New rule: twice as many of Minecraft's own mobs.
+
+## 0.28.0
+- Infiltrators are always hidden; they show after an ability (3 seconds), when touched (1 second) and near detectors. Computer soldiers cannot target them, and the computer hides its own.
+- Computer food chain (with the food rule): a real field at each computer base, and a supply vehicle with far attacks; destroy it and the attack goes home hungry.
+- New win rule "Protect the village": an army whose villagers are all dead has lost.
+- Boss rules: who the bosses are, and where they appear.
+- Tau: Drone lift, Anti-grav platform, Wall section, Shield. Eldar Bonesinger upgrade 5: move a 7x7x7 build through the Webway.
+- Artillery reaches further from high ground. New computer trick "bridge".
+
+## 0.27.0
+- Worker special skills for Chaos, Sisters, Necrons, Orks, Tau, Dark Eldar and Eldar.
+- Tyranids: biomass, real tunnels and burrowing, the Ripper tree.
+- Nine new attack tricks for computer armies; computer Dark Eldar use soul powers.
+- Titans fire all their guns. Boss count and prize rules. Seeing mines and hidden units. Height helps accuracy and defence.
+
+## 0.26.0
+- Race AI: each computer race prefers its own ways of fighting, and its workers take jobs.
+- Trade wishes and trade by road, water classes for vehicles, Tyranids swim and rule below ground, portals, lava, Minecraft skills, bodies on the field.
+
+## 0.25.0
+- Race powers ("Powers" button): experience bank, enchanting, Dark Eldar soul powers, potions and the potion dropper.
+- Eleven worker jobs: lights, storage, cooking, breeding, guiding, moat, carrying, caves, mending, trading, brewing.
+- Daemons: Pillage research in three tiers, and Possession that changes a unit's side.
+- Lights per race.
+
+## 0.24.0
+- Worker upgrade trees as one table, the job framework, fishing, two jobs at once.
+
+## 0.23.0 and 0.23.1
+- Weapons, squads, heroes, worker rules for all races, builder leaders, capturing squads. Techmarine blessings, script fixes. Codex page for workers.
+
+## 0.22.0
+- A batch of 24 fixes and small features; marked points are taken at once.
+
+## 0.21.0 to 0.21.2
+- Daemons, the Restored Monolith, bunkers, the rules list, commander abilities. The Block Cost Editor.
+
+## 0.13.0 to 0.20.0 (29 and 30 Dec 2026)
+- The early builds: UA units, vehicles, buildings and research read from the game files; UA's match rules; computer commanders that build, cast and talk; deep strike; UA effects, sounds and voices; the launcher with the rules screen. No detailed notes per build were kept for these.

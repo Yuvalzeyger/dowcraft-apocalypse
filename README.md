@@ -24,6 +24,10 @@ Other editions and versions of UA have not been tested.
 2. `gradle build` (Java 21). The mod jar is in `build/libs/`.
 3. `bash launcher/build.sh` builds the launcher with the rules screen.
 
+## History and plans
+
+`CHANGELOG.md` lists what changed in each build. `ROADMAP.md` lists what is planned and what is known to be weak.
+
 ## Licence and credits
 
 The code of this add-on is under the MIT licence (see `LICENSE`).
