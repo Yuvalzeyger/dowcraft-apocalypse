@@ -26,7 +26,8 @@ public final class Craters {
     /** How wide a hole a blast of this many blocks digs under the rule, 0 for none. */
     public static int size(double blast) {
         int k = Match.server() == null ? 0 : (int) Match.settings().get(WorldOption.BLAST_BLOCKS);
-        return k <= 0 ? 0 : (int) Math.round(Math.min(48, k == 1 ? blast / 3 : blast));
+        double times = Match.settings().get(WorldOption.DESTROY_SUPER);
+        return k <= 0 || times <= 0 ? 0 : (int) Math.round(Math.min(64, (k == 1 ? blast / 3 : blast) * times));
     }
 
     public static void blow(ServerWorld w, Vec3d at, double blast) {

@@ -51,6 +51,6 @@ public abstract class PowersMixin {
     /** Orbital strikes and the like bring down walls. */
     @Inject(method = "strike", at = @At("TAIL"))
     private static void apoc$strike(ServerWorld w, ServerPlayerEntity p, int faction, gg.dowcraft.Sheets.PowerRow r, Vec3d at, CallbackInfo ci) {
-        Siege.impact(w, DowWorld.surface(w, (int) Math.floor(at.x), (int) Math.floor(at.z)).toBottomCenterPos().add(0, 1, 0), new Siege.Gun(700, Math.min(6, r.radius())), faction);
+        Siege.impact(w, DowWorld.surface(w, (int) Math.floor(at.x), (int) Math.floor(at.z)).toBottomCenterPos().add(0, 1, 0), new Siege.Gun(700, Math.min(6, r.radius())), faction, gg.dowcraft.apoc.world.Match.settings().get(gg.dowcraft.apoc.rules.WorldOption.DESTROY_SUPER));
     }
 }

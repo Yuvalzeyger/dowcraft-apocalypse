@@ -81,7 +81,15 @@ public final class Gear {
         p.sendMessage(Text.literal(who + (who.equals("You") ? " rise" : " rises") + (next == null ? "" : " to level " + now) + ": ").formatted(Formatting.GOLD).append(Text.literal(String.join(", ", got)).formatted(Formatting.YELLOW)), false);
         p.getServerWorld().playSound(null, p.getBlockPos(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 1, 1);
         Tech.tell(p);
+        // a commander who has to choose between pieces: the window opens at once
+        if (choices > 0) tell(p, who + " may choose one piece of wargear.");
         return true;
+    }
+
+    /** In this war levels and wargear come from Honours (bosses roam and leave them). Otherwise they are bought, as in UA. */
+    public static boolean honourWar() {
+        var set = gg.dowcraft.apoc.world.Match.settings();
+        return set.get(gg.dowcraft.apoc.rules.WorldOption.BOSS_COUNT) > 0 && set.get(gg.dowcraft.apoc.rules.WorldOption.BOSS_PRIZE) <= 1;
     }
 
     /** A commander falls: his levels stay, his wargear lies on the field. */
@@ -213,6 +221,7 @@ public final class Gear {
             Tech.gain(p, i);
             return i.name() + " is yours.";
         }
+        if (honourWar() && !p.isCreative()) return "In this war levels and wargear come from Honours: kill a boss and give his Honour to a commander. (With bosses off, or another boss prize, they are bought as in UA.)";
         if (Tech.busy(who)) return "One thing at a time.";
         if (!p.isCreative()) {
             double k = DowWorld.costMult(p.getServer());

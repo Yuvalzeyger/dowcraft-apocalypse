@@ -3,6 +3,7 @@
 Nothing here has a date. The order inside each part is the order it is meant to be done in.
 
 ## Next
+0. Titan upgrades: the extra weapons a titan gets from its upgrades in UA (found missing by the 0.30.0 check). Tier 5 units and upgrades checked one by one.
 1. Weapons that feel like their UA counterparts: UA's own reload and burst rhythm, the right kind of shot per weapon family, UA's tracers and impacts.
 2. More kinds of vehicle control: real flight for aircraft, strafing walkers, bikes, a turret that turns on the model, all guns of a vehicle (main, secondary, cycling), reload shown on screen.
 3. A menu on the squad or vehicle itself: reinforce, buy weapons. Buildings only sell the research that unlocks them.

@@ -205,15 +205,23 @@ public final class Siege {
     }
 
     public static int impact(ServerWorld w, Vec3d at, Entity by) {
-        return impact(w, at, gunOf(by), side(by));
+        return impact(w, at, gunOf(by), side(by), times(by));
     }
 
+    /** The slider for whoever fired: titans and relic vehicles have their own, everything else that shoots shells shares one. */
+    public static double times(Entity by) {
+        return Match.settings().get(by instanceof VehicleEntity v && v.row() != null && Heavy.superheavy(v.row().ebps()) ? WorldOption.DESTROY_TITAN : WorldOption.DESTROY_SHELLS);
+    }
+
+    public static int impact(ServerWorld w, Vec3d at, Gun g, int faction) { return impact(w, at, g, faction, Match.settings().get(WorldOption.DESTROY_SHELLS)); }
+
     /** One hit. The damage eats its way outward from the middle until it is used up. Returns how many blocks broke. */
-    public static int impact(ServerWorld w, Vec3d at, Gun g, int faction) {
+    public static int impact(ServerWorld w, Vec3d at, Gun g, int faction, double times) {
         int mode = (int) Match.settings().get(WorldOption.SIEGE);
-        if (mode == 0 || g.damage <= 0) return 0;
-        double reach = Math.min(6, Math.max(1.8, g.radius));
-        float left = g.damage * (1 + Math.min(6, g.radius) * 0.5f);
+        if (mode == 0 || g.damage <= 0 || times <= 0) return 0;
+        // twice the slider: twice as wide a hole, and the strength to dig it
+        double reach = Math.min(16, Math.min(6, Math.max(1.8, g.radius)) * Math.sqrt(times) * (times > 1 ? Math.sqrt(times) : 1));
+        float left = g.damage * (1 + Math.min(6, g.radius) * 0.5f) * (float) (times * times);
         BlockPos mid = BlockPos.ofFloored(at);
         List<BlockPos> order = new ArrayList<>();
         int r = MathHelper.ceil(reach);
@@ -224,7 +232,7 @@ public final class Siege {
         long now = w.getTime();
         int broke = 0;
         for (BlockPos p : order) {
-            if (left <= 0 || broke >= MAX_BLOCKS) break;
+            if (left <= 0 || broke >= MAX_BLOCKS * Math.max(1, times * times)) break;
             BlockState s = w.getBlockState(p);
             float full = strength(w, p, s);
             Hurt h = cracked.get(p);

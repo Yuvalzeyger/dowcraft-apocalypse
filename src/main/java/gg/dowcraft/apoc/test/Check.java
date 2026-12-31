@@ -1,0 +1,139 @@
+package gg.dowcraft.apoc.test;
+
+import gg.dowcraft.Sheets;
+import gg.dowcraft.apoc.files.Ability;
+import gg.dowcraft.apoc.files.UaFiles;
+import gg.dowcraft.apoc.kit.Cast;
+import gg.dowcraft.apoc.tech.Tech;
+import gg.dowcraft.apoc.world.Heavy;
+import gg.dowcraft.apoc.world.Launch;
+import gg.dowcraft.apoc.world.Scale;
+import gg.dowcraft.dow.Rgd;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.network.ServerPlayerEntity;
+
+/** Compares what the mod loaded with UA's own files: every commander, every superweapon, every titan. -Dapoc.mode=audit. Lines with "!!" are mismatches. */
+final class Check {
+    private static void log(String s, Object... o) { Play.log("AUDIT " + s, o); }
+
+    /** The ability files a unit names in UA, straight from its file. */
+    private static List<String> raw(String ebps) {
+        List<String> l = new ArrayList<>();
+        byte[] b = UaFiles.read(ebps);
+        if (b == null) return l;
+        Rgd r = Rgd.parse(b);
+        for (int i = 1; i <= 40; i++) { String s = r.str("ability_ext", "abilities", String.format("ability_%02d", i)); if (s != null && !s.isBlank()) l.add(s.replace('\\', '/').replaceAll(".*/", "").replace(".lua", "")); }
+        return l;
+    }
+
+    static void tick(MinecraftServer s, ServerPlayerEntity p, int t) {
+        if (t == 5) {
+            int n = 0, bad = 0;
+            for (Sheets.RoleRow r : Sheets.ROLES) {
+                if (!r.tier().equals("commander")) continue;
+                n++;
+                List<String> want = raw(r.ebps());
+                List<Ability> got = Ability.of(r.ebps());
+                List<String> lost = new ArrayList<>(want);
+                for (Ability a : got) lost.removeIf(x -> a.id().toLowerCase().contains(x.toLowerCase().replace(".rgd", "")));
+                int gear = Tech.gear(gg.dowcraft.apoc.files.Blueprints.base(r.ebps())).size();
+                float hp = Scale.health(r.ebps());
+                boolean flag = !lost.isEmpty() || hp <= 0;
+                if (flag) bad++;
+                log("{}commander {} | abilities UA {} loaded {} active {}{} | wargear items {} | health {}", flag ? "!! " : "", r.id(), want.size(), got.size(), Ability.active(r.ebps()).size(), lost.isEmpty() ? "" : " LOST " + lost, gear, hp);
+            }
+            log("commanders {} with mismatches {}", n, bad);
+        }
+        if (t == 10) {
+            int n = 0, bad = 0;
+            for (Sheets.PartRow r : Sheets.PARTS) for (Ability a : Ability.active(r.ebps())) {
+                if (!Launch.superweapon(a)) continue;
+                n++;
+                boolean hidden = Launch.ender(a), flag = !hidden && ((a.aimed() || a.ground()) && (a.radius() <= 0 || a.least() + a.most() <= 0 && a.changes().isEmpty() && a.spawns().isEmpty() && a.child().isEmpty()));
+                if (flag) bad++;
+                log("{}super {} @ {} | {} | damage {}-{} radius {} delay {} recharge {} cost {}/{} | changes {} child {} spawns {} | needs {}", flag ? "!! " : "", a.name(), r.id(), hidden ? "HIDDEN" : a.aimed() ? "aimed" : a.ground() ? "ground" : "instant", (int) a.least(), (int) a.most(), a.radius(), a.delay(), (int) a.recharge(), (int) a.cost()[0], (int) a.cost()[1], a.changes().size(), a.child(), a.spawns(), Cast.waits(a, java.util.Set.of()));
+            }
+            log("superweapons {} with nothing to do {}", n, bad);
+        }
+        if (t == 15) {
+            int n = 0, bad = 0;
+            for (Sheets.VehicleRow r : Sheets.VEHICLES) {
+                if (!Heavy.superheavy(r.ebps())) continue;
+                n++;
+                List<Scale.Arm> arms = Scale.all(r.ebps());
+                int raw = 0;
+                byte[] b = UaFiles.read(r.ebps());
+                StringBuilder gone = new StringBuilder();
+                int more = 0;
+                if (b != null) { Rgd g = Rgd.parse(b); for (int h = 1; h <= 12; h++) { String w = g.str("combat_ext", "hardpoints", String.format("hardpoint_%02d", h), "weapon_table", "weapon_01", "weapon"); if (w != null && !w.isBlank()) { raw++; Scale.Arm x = Scale.arm(w); if (x.perSecond() <= 0) gone.append(x.name()).append(UaFiles.read("attrib/weapon/" + x.name() + ".rgd") == null ? " (no file here)" : " (no damage in UA: a dummy)").append(", "); } for (int k = 2; k <= 6; k++) { String u = g.str("combat_ext", "hardpoints", String.format("hardpoint_%02d", h), "weapon_table", String.format("weapon_%02d", k), "weapon"); if (u != null && !u.isBlank()) more++; } } }
+                StringBuilder q = new StringBuilder();
+                for (Scale.Arm a : arms) q.append(a.name()).append(a.melee() ? " melee" : "").append(" dps ").append((int) a.perSecond()).append(" r ").append((int) a.range()).append(" blast ").append(a.blast()).append("; ");
+                float hp = Scale.health(r.ebps());
+                boolean flag = raw != arms.size() || arms.isEmpty() || hp <= 0;
+                if (flag) bad++;
+                log("{}titan {} | health {} | turn {} deg/s | guns UA {} loaded {} | upgrade weapons in UA (not used yet) {} | abilities UA {} loaded {} | {}{}", flag ? "!! " : "", r.id(), hp, Heavy.turnRate(r.ebps()), raw, arms.size(), more, raw(r.ebps()).size(), Ability.of(r.ebps()).size(), q, gone.isEmpty() ? "" : " | NOT LOADED: " + gone);
+            }
+            log("titans {} with mismatches {}", n, bad);
+        }
+        // ---- the wargear ladder, for real: every commander in the field, every Honour he can take
+        net.minecraft.server.world.ServerWorld w = s.getOverworld();
+        gg.dowcraft.world.DowState.Choice c = gg.dowcraft.world.DowWorld.state(s).choices.get(p.getUuid());
+        if (t == 20) {
+            p.changeGameMode(net.minecraft.world.GameMode.CREATIVE);
+            int i = 0;
+            for (Sheets.RoleRow r : Sheets.ROLES) if (r.tier().equals("commander")) { var e = gg.dowcraft.DowCraft.WARRIOR.create(w); e.refreshPositionAndAngles(c.hq.getX() + 10 + i % 12 * 2, c.hq.getY() + 1, c.hq.getZ() + 10 + i / 12 * 2, 0, 0); int f = 0; for (int k = 0; k < Sheets.FACTIONS.size(); k++) if (Sheets.FACTIONS.get(k).id().equals(r.faction())) f = k; e.setup(f, 0, gg.dowcraft.DowData.localSlot(r), p.getUuid()); e.setAiDisabled(true); w.spawnEntity(e); i++; }
+        }
+        if (t == 40) gg.dowcraft.apoc.tech.Gear.test(p);
+        if (t == 50) {
+            java.util.Set<String> have = Tech.of(p.getUuid());
+            int n = 0, bad = 0, none = 0;
+            for (Sheets.RoleRow r : Sheets.ROLES) {
+                if (!r.tier().equals("commander")) continue;
+                List<Tech.Item> l = Tech.gear(gg.dowcraft.apoc.files.Blueprints.base(r.ebps()));
+                n++;
+                if (l.isEmpty()) { none++; log("gear {} | no levels or wargear in UA's file", r.id()); continue; }
+                int got = 0, levels = 0, top = 0, rivals = 0;
+                List<String> left = new ArrayList<>();
+                for (Tech.Item x : l) { boolean lv = x.id().matches(".*commander_level\\d.*"); if (lv) levels++; if (have.contains(x.id())) { got++; if (lv) top++; } else if (Tech.blocked(x, have) != null) rivals++; else left.add(x.name()); }
+                boolean flag = !left.isEmpty();
+                if (flag) bad++;
+                log("{}gear {} | pieces {} taken {} ruled out by a choice {} | levels {} reached {}{}", flag ? "!! " : "", r.id(), l.size(), got, rivals, levels, top, left.isEmpty() ? "" : " | NOT REACHED: " + left);
+            }
+            log("gear: commanders {} without any {} with pieces no Honour reaches {}", n, none, bad);
+        }
+        // ---- every superweapon fired for real at fresh targets
+        if (t == 60) { supers.clear(); for (Sheets.PartRow r : Sheets.PARTS) for (Ability a : Launch.list(r)) if (Launch.superweapon(a) && (a.aimed() || a.ground()) && supers.stream().noneMatch(x -> x.id().equals(a.id()))) supers.add(a); gg.dowcraft.apoc.world.Match.settings().set(gg.dowcraft.apoc.rules.WorldOption.BLAST_BLOCKS, 0); spot = gg.dowcraft.world.DowWorld.surface(w, c.hq.getX() - 70, c.hq.getZ() - 70); p.teleport(w, spot.getX() + 0.5, spot.getY() + 30, spot.getZ() + 0.5, 0, 90); p.getAbilities().flying = true; p.sendAbilitiesUpdate(); }
+        if (t >= 70 && (t - 70) % 50 == 0 && (t - 70) / 50 < supers.size()) { int k = (t - 70) / 50; spot = gg.dowcraft.world.DowWorld.surface(w, c.hq.getX() - 70 - k * 170, c.hq.getZ() - 70); p.teleport(w, spot.getX() + 0.5, spot.getY() + 30, spot.getZ() + 0.5, 0, 90); }
+        if (t >= 80 && (t - 80) % 50 == 0 && (t - 80) / 50 < supers.size()) {
+            Ability a = supers.get((t - 80) / 50);
+            spot = gg.dowcraft.world.DowWorld.surface(w, spot.getX(), spot.getZ());
+            int orks = 0; for (int k = 0; k < Sheets.FACTIONS.size(); k++) if (Sheets.FACTIONS.get(k).id().equals("orks")) orks = k;
+            for (var e : dummies) if (e != null) e.discard();
+            dummies.clear();
+            double r = Math.max(4, Math.min(30, a.radius()));
+            dummies.add(Fix.put(w, orks, "orks.ork_slugga_boy", spot.add(1, 1, 0), null));
+            dummies.add(Fix.put(w, orks, "orks.ork_slugga_boy", spot.add((int) (r * 0.8), 1, 0), null));
+            dummies.add(Fix.put(w, orks, "orks.ork_slugga_boy", spot.add((int) (r * 1.6) + 4, 1, 0), null));
+            for (var e : dummies) if (e != null) e.setAiDisabled(true);
+            hut = gg.dowcraft.world.DowWorld.spawnStructure(w, orks, 0, Sheets.PARTS.stream().filter(x -> x.faction().equals("orks") && x.kind().equals("trainer")).findFirst().get().id(), spot.add(0, 0, (int) Math.min(12, r * 0.6) + 3), 0, 1, null, -1);
+            hutHp = hut == null ? 0 : hut.getHealth();
+            Launch.strike(w, spot.toCenterPos().add(0, 1, 0), a, c.faction, 2);
+            Cast.start(p, a, null, spot.toCenterPos(), c.faction);
+        }
+        if (t >= 80 && (t - 80) % 50 == 38 && (t - 80) / 50 < supers.size()) {
+            Ability a = supers.get((t - 80) / 50);
+            boolean mid = dummies.get(0) == null || !dummies.get(0).isAlive(), edge = dummies.get(1) == null || !dummies.get(1).isAlive(), out = dummies.get(2) == null || !dummies.get(2).isAlive();
+            boolean flag = !mid && a.least() + a.most() > 0 || out;
+            log("{}fired {} | radius {} damage {}-{} | soldier in the middle {} | at 80% of the radius {} | outside it {} | building {} -> {}", flag ? "!! " : "", a.name(), a.radius(), (int) a.least(), (int) a.most(), mid ? "dead" : "alive " + dummies.get(0).getHealth(), edge ? "dead" : "alive " + dummies.get(1).getHealth(), out ? "DEAD" : "alive", hutHp, hut == null || !hut.isAlive() ? "destroyed" : String.valueOf(hut.getHealth()));
+            if (hut != null) hut.discard();
+        }
+    }
+
+    private static final List<Ability> supers = new ArrayList<>();
+    private static final List<gg.dowcraft.entity.WarriorEntity> dummies = new ArrayList<>();
+    private static gg.dowcraft.entity.StructureEntity hut;
+    private static float hutHp;
+    private static net.minecraft.util.math.BlockPos spot;
+}

@@ -3,6 +3,14 @@
 Newest first. "Tested" means an automatic test on the build machine unless it says "seen in the game".
 Most of this has had very little real play; see ROADMAP.md for what is known to be weak.
 
+## 0.30.0 (31 Dec 2026)
+- New rule group "Destruction" with a slider for each kind of block damage (0 switches it off): grenades, cannons and artillery, titan weapons, superweapons and strikes, titan feet.
+- Every gun of a titan now knocks blocks out where it lands.
+- Titan stomp: foot soldiers under a walking titan are hurt badly or killed (rule, default: killed). A second rule decides whether its own side is stomped too.
+- Honours: use one on any commander with wargear and he rises a level with all the wargear of that level for free; if he has to choose between pieces, the window opens at once. While bosses leave Honours, levels and wargear come only from Honours; with bosses off or another prize they are bought as in UA.
+- A checking tool that compares the mod with UA's own files. Its first run: all 65 commanders have every UA ability loaded, and Honours reach every piece of wargear of the 50 that have any; 17 different aimed superweapons were fired and kill at the centre; titans carry all their base guns.
+- Found by the check and not fixed yet: the upgrade weapons of titans (131 weapons on 31 titans) are not used.
+
 ## 0.29.0 (31 Dec 2026)
 - Driving: key G gets you into your nearest vehicle and out again. Tanks, trucks, bikes, walkers and titans steer by the hull: W and S drive, A and D turn (bikes fast, titans slowly), and you look and aim freely. Aircraft and skimmers still follow where you look. The camera sits behind the vehicle. Not yet tried by a player.
 - Voice lines: more of each unit's lines are used when it has none for an event, and squads now call out when they spot an enemy and when they start capturing a point.

@@ -114,6 +114,8 @@ public final class Titans {
                 for (int i = 0; i < foes.size() && foe == null; i++) { LivingEntity e = foes.get((next + i) % foes.size()); if (e.squaredDistanceTo(v) < far * far) { foe = e; next = (next + i + 1) % foes.size(); } }
                 if (foe == null) continue;
                 hit(w, v, foe, arm);
+                // every gun of a titan knocks blocks out where it lands (slider DESTROY_TITAN)
+                gg.dowcraft.apoc.world.Siege.impact(w, foe.getPos().add(0, 0.5, 0), new gg.dowcraft.apoc.world.Siege.Gun(Math.min(900, 40 + arm.perSecond() * 0.4f), Math.max(1.5f, Math.min(6, arm.blast()))), v.faction(), Match.settings().get(WorldOption.DESTROY_TITAN));
                 Vec3d a = v.getPos().add(0, v.getHeight() * 0.7, 0), b = foe.getPos().add(0, foe.getHeight() * 0.6, 0), d = b.subtract(a).normalize();
                 for (double i = 2; i < a.distanceTo(b); i += 2) w.spawnParticles(ParticleTypes.CRIT, a.x + d.x * i, a.y + d.y * i, a.z + d.z * i, 1, 0, 0, 0, 0);
                 fired++;

@@ -94,6 +94,7 @@ public final class Heavy {
             if (superheavy(v.row().ebps())) stride(v, t);
             turn(v);
             if (crush > 0 && t % 4 == Math.floorMod(v.getId(), 4) && superheavy(v.row().ebps())) crush(w, v, crush);
+            if (t % 4 == Math.floorMod(v.getId() + 2, 4) && superheavy(v.row().ebps())) stomp(w, v);
         }
     }
 
@@ -171,11 +172,36 @@ public final class Heavy {
 
     public static boolean natural(BlockState b) { return soft(b) || b.isIn(BlockTags.OVERWORLD_CARVER_REPLACEABLES) || b.isIn(BlockTags.SNOW) || b.isIn(BlockTags.ICE) || b.isIn(BlockTags.BASE_STONE_NETHER) || b.isIn(BlockTags.COAL_ORES) || b.isIn(BlockTags.IRON_ORES) || b.isIn(BlockTags.COPPER_ORES) || b.isOf(Blocks.END_STONE); }
 
+    private static final Map<UUID, Vec3d> trod = new HashMap<>();
+
+    /** Rule STOMP_KILLS: foot soldiers under a walking giant are hurt badly or die. Only while it moves; never giants on foot, vehicles or buildings. */
+    private static void stomp(ServerWorld w, VehicleEntity v) {
+        int mode = (int) Match.settings().get(WorldOption.STOMP_KILLS);
+        Vec3d now = v.getPos(), was = trod.put(v.getUuid(), now);
+        if (mode <= 0 || was == null || was.squaredDistanceTo(now) < 0.02) return;
+        float[] box = Sizes.box(v.row().ebps());
+        double wide = Math.min(9, Math.max(v.getWidth(), box == null ? 0 : box[0]) / 2 + 0.8);
+        boolean friends = Match.settings().on(WorldOption.STOMP_FRIENDS);
+        for (net.minecraft.entity.LivingEntity e : w.getEntitiesByClass(net.minecraft.entity.LivingEntity.class, new net.minecraft.util.math.Box(now.x - wide, now.y - 1, now.z - wide, now.x + wide, now.y + 3, now.z + wide), e -> e.isAlive() && e != v)) {
+            if (e instanceof VehicleEntity || e instanceof gg.dowcraft.entity.StructureEntity || e.getHeight() > 3.2f || v.hasPassenger(e)) continue;
+            if (e instanceof net.minecraft.server.network.ServerPlayerEntity p && (p.isCreative() || p.isSpectator())) continue;
+            if (!friends && !v.isEnemy(e)) continue;
+            float n = mode == 2 ? e.getMaxHealth() * 50 : e.getMaxHealth() * 0.45f;
+            e.timeUntilRegen = 0;
+            Scale.fixed = n;
+            try { e.damage(w.getDamageSources().mobAttack(v), n); } finally { Scale.fixed = -1; }
+            w.spawnParticles(ParticleTypes.CRIT, e.getX(), e.getY() + 0.3, e.getZ(), 8, 0.4, 0.1, 0.4, 0.1);
+        }
+        if (trod.size() > 500) trod.clear();
+    }
+
     private static void crush(ServerWorld w, VehicleEntity v, int level) {
         Vec3d now = v.getPos(), was = last.put(v.getUuid(), now);
         if (was == null || was.squaredDistanceTo(now) < 0.01 && !v.horizontalCollision) return;
         float[] box = Sizes.box(v.row().ebps());
-        double wide = Math.min(8, Math.max(v.getWidth(), box == null ? 0 : box[0]) / 2 * 1.2 + 0.4);
+        double times = Match.settings().get(WorldOption.DESTROY_STOMP);
+        if (times <= 0) return;
+        double wide = Math.min(16, (Math.max(v.getWidth(), box == null ? 0 : box[0]) / 2 * 1.2 + 0.4) * times);
         int high = (int) Math.min(22, Math.ceil(v.getHeight()) + 1), feet = (int) Math.floor(v.getY() + 0.4), r = (int) Math.ceil(wide * 1.5) + 2;
         Vec3d go = now.subtract(was).multiply(1, 0, 1);
         go = go.lengthSquared() < 1e-4 ? Vec3d.fromPolar(0, v.getYaw()) : go.normalize();

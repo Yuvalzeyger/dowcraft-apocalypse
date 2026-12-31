@@ -22,6 +22,6 @@ public abstract class GrenadeMixin {
     private void apoc$blast(HitResult hit, CallbackInfo ci) {
         GrenadeEntity g = (GrenadeEntity) (Object) this;
         if (g.getWorld() instanceof ServerWorld w && row != null && (row.effect().equals("fire") || row.ability().contains("melta"))) Heat.blast(w, hit.getPos(), g.getOwner(), faction, row.radius(), row.ability().contains("melta"));
-        if (g.getWorld() instanceof ServerWorld w && row != null && row.damage() > 0) Siege.impact(w, hit.getPos(), new Siege.Gun(row.kind() == 1 ? 200 : 50, Math.min(3, row.radius())), faction);
+        if (g.getWorld() instanceof ServerWorld w && row != null && row.damage() > 0) Siege.impact(w, hit.getPos(), new Siege.Gun(row.kind() == 1 ? 200 : 50, Math.min(3, row.radius())), faction, gg.dowcraft.apoc.world.Match.settings().get(gg.dowcraft.apoc.rules.WorldOption.DESTROY_GRENADES));
     }
 }

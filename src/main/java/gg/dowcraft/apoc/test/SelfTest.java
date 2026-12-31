@@ -154,6 +154,7 @@ public final class SelfTest {
         else if (MODE.equals("old")) Old.tick(s, p, t - 100);
         else if (MODE.equals("feat")) Feat.tick(s, p, t - 100);
         else if (MODE.equals("fresh")) Fresh.tick(s, p, t - 100);
+        else if (MODE.equals("check")) Check.tick(s, p, t - 100);
         else if (MODE.equals("rise")) Rise.tick(s, p, t - 100);
         else if (MODE.equals("misc")) Misc.tick(s, p, t - 100);
         else if (MODE.equals("post")) Posts.tick(s, p, t - 100);
