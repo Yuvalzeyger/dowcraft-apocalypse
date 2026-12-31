@@ -1,5 +1,5 @@
 plugins { id 'fabric-loom' version '1.10.5'; id 'java' }
-version = "0.38.0"
+version = "0.39.0"
 group = 'gg.dowcraft.apoc'
 repositories { maven { url = uri('libs/repo') }; mavenCentral() }
 dependencies {

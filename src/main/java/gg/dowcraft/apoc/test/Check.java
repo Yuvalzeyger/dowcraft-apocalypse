@@ -16,7 +16,9 @@ import net.minecraft.server.network.ServerPlayerEntity;
 
 /** Compares what the mod loaded with UA's own files: every commander, every superweapon, every titan. -Dapoc.mode=audit. Lines with "!!" are mismatches. */
 final class Check {
-    private static gg.dowcraft.entity.VehicleEntity dozerCar;
+    private static gg.dowcraft.entity.VehicleEntity dozerCar, auraCar;
+    private static gg.dowcraft.entity.StructureEntity auraGen;
+    private static final gg.dowcraft.entity.WorkerEntity[] auraMen = new gg.dowcraft.entity.WorkerEntity[2];
     private static void log(String s, Object... o) { Play.log("AUDIT " + s, o); }
 
     /** The ability files a unit names in UA, straight from its file. */
@@ -30,6 +32,23 @@ final class Check {
     }
 
     static void tick(MinecraftServer s, ServerPlayerEntity p, int t) {
+        if (System.getProperty("apoc.only", "").equals("aura")) {
+            gg.dowcraft.world.DowState.Choice c0 = gg.dowcraft.world.DowWorld.state(s).choices.get(p.getUuid());
+            if (c0 == null || c0.hq == null) return;
+            net.minecraft.server.world.ServerWorld w0 = p.getServerWorld();
+            if (t == 6) {
+                int n = 0; StringBuilder sb = new StringBuilder();
+                for (Sheets.VehicleRow r : Sheets.VEHICLES) if (gg.dowcraft.apoc.world.Boost.reach(r.ebps()) > 0) { n++; sb.append(r.id()).append(' '); }
+                for (Sheets.PartRow r : Sheets.PARTS) if (gg.dowcraft.apoc.world.Boost.reach(r.ebps()) > 0) { n++; sb.append(r.id()).append(' '); }
+                log("aura: {} vehicles and buildings raise production around them: {}", n, sb);
+                for (Sheets.PartRow r : Sheets.PARTS) if (auraGen == null && r.faction().equals(Sheets.FACTIONS.get(c0.faction).id()) && r.id().contains("plasma_generator") && gg.dowcraft.apoc.world.Boost.reach(r.ebps()) > 0) auraGen = gg.dowcraft.world.DowWorld.spawnStructure(w0, c0.faction, c0.army, r.id(), gg.dowcraft.world.DowWorld.surface(w0, c0.hq.getX() + 30, c0.hq.getZ() - 30), 0, 1, p.getUuid(), -1);
+                for (Sheets.VehicleRow r : Sheets.VEHICLES) if (auraCar == null && r.id().contains("convoy")) { auraCar = gg.dowcraft.DowCraft.VEHICLE.create(w0); auraCar.refreshPositionAndAngles(c0.hq.getX() - 40.5, c0.hq.getY() + 1, c0.hq.getZ() - 40.5, 0, 0); auraCar.setup(r.index(), 0, gg.dowcraft.entity.VehicleEntity.AUTO, p.getUuid()); auraCar.setAiDisabled(true); w0.spawnEntity(auraCar); }
+                for (int i = 0; i < 2; i++) { gg.dowcraft.entity.WorkerEntity k = gg.dowcraft.DowCraft.WORKER.create(w0); net.minecraft.util.math.BlockPos at = i == 0 ? gg.dowcraft.world.DowWorld.surface(w0, c0.hq.getX() + 33, c0.hq.getZ() - 33) : new net.minecraft.util.math.BlockPos(c0.hq.getX() - 43, c0.hq.getY() + 1, c0.hq.getZ() - 43); k.refreshPositionAndAngles(at.getX() + 0.5, at.getY() + 1, at.getZ() + 0.5, 0, 0); k.setup(c0.faction, c0.army, p.getUuid(), 0, c0.hq); k.setAiDisabled(true); w0.spawnEntity(k); auraMen[i] = k; }
+            }
+            if (t == 60 || t == 120) for (int i = 0; i < 2; i++) if (auraMen[i] != null) { var h = auraMen[i].getStatusEffect(net.minecraft.entity.effect.StatusEffects.HASTE); log("aura: worker by the {} (worker upgrade {}): haste level {}", i == 0 ? "generator " + (auraGen == null ? "MISSING" : "") : "convoy " + (auraCar == null ? "MISSING" : ""), gg.dowcraft.apoc.world.Workers.level(p.getUuid(), c0.faction), h == null ? 0 : h.getAmplifier() + 1); }
+            if (t == 61) { gg.dowcraft.apoc.world.Match.settings().set(gg.dowcraft.apoc.rules.WorldOption.WORKER_STEPS, 0); log("aura: worker steps rule off = every upgrade counted as had"); }
+            return;
+        }
         if (System.getProperty("apoc.only", "").equals("dozer")) {
             gg.dowcraft.world.DowState.Choice c0 = gg.dowcraft.world.DowWorld.state(s).choices.get(p.getUuid());
             if (c0 == null || c0.hq == null) return;

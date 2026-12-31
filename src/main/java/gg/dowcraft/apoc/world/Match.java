@@ -360,7 +360,7 @@ public final class Match {
         if (t % 20 == 4) gg.dowcraft.apoc.ai.Avatar.tick(s, w, dow);
         if (t % 4 == 0) gg.dowcraft.apoc.ai.Commander.mines(w);
         if (t % 1200 == 611) Trade.restock();
-        if (t % 20 == 11) { gg.dowcraft.apoc.kit.Hold.tick(s); gg.dowcraft.apoc.kit.Garage.tick(s); gg.dowcraft.apoc.kit.Delivery.tick(s); Deeds.drop(s); Deeds.armies(s); Deeds.archons(s); Paths.tick(s); Biomass.tick(s); Tunnels.tick(); Feats.tick(s); gg.dowcraft.apoc.kit.Titans.tick(s); for (ServerPlayerEntity sp : s.getPlayerManager().getPlayerList()) gg.dowcraft.apoc.kit.Skills.tick(sp); }
+        if (t % 20 == 11) { Boost.tick(s); gg.dowcraft.apoc.kit.Hold.tick(s); gg.dowcraft.apoc.kit.Garage.tick(s); gg.dowcraft.apoc.kit.Delivery.tick(s); Deeds.drop(s); Deeds.armies(s); Deeds.archons(s); Paths.tick(s); Biomass.tick(s); Tunnels.tick(); Feats.tick(s); gg.dowcraft.apoc.kit.Titans.tick(s); for (ServerPlayerEntity sp : s.getPlayerManager().getPlayerList()) gg.dowcraft.apoc.kit.Skills.tick(sp); }
         Raids.tick(w, dow, set);
         if (t % 10 == 6) Outer.capture(s);
         if (t % 10 == 8) Wild.capture(w, dow);

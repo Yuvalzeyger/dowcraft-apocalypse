@@ -45,7 +45,7 @@ public final class Garage {
 
     /** Vehicles that heal, resupply or scan in UA: Taurox, Damocles and their like. */
     public static boolean support(VehicleEntity v) {
-        return v.row() != null && kinds.computeIfAbsent(v.row().ebps(), k -> k.matches(".*(taurox|damocles|ghost_ark|command|medic|supply|devilfish|wave_serpent|raider|chimera_kronus).*")
+        return v.row() != null && kinds.computeIfAbsent(v.row().ebps(), k -> k.matches(".*(taurox|damocles|ghost_ark|command|medic|supply|convoy|devilfish|wave_serpent|raider|chimera_kronus).*")
             || Ability.of(k).stream().anyMatch(a -> a.passive() && a.radius() > 1 && a.changes().stream().anyMatch(c -> c.type().contains("regeneration") || c.type().contains("reload") || c.type().contains("repair"))));
     }
 

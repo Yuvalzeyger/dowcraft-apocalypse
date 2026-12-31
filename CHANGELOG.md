@@ -3,6 +3,10 @@
 Newest first. "Tested" means an automatic test on the build machine unless it says "seen in the game".
 Most of this has had very little real play; see ROADMAP.md for what is known to be weak.
 
+## 0.39.0 (31 Dec 2026)
+- Production bonuses quicken workers (a rule): whatever raises production around itself in UA (generators, listening posts, the Mars Pattern Convoy and more) gives your workers near it Haste and Speed. Level 2; for a generator, your worker upgrade minus one.
+- The Mars Pattern Convoy counts as a support vehicle (workbench, camp, field works).
+
 ## 0.38.0 (31 Dec 2026)
 - Dozer blade (a rule): the Leman Russ Demolisher and the Vindicators can lower a blade from their menu and level whatever they drive through.
 - The superweapon warning now comes when a superweapon building is finished, as in UA, not when it fires.
