@@ -3,6 +3,13 @@
 Newest first. "Tested" means an automatic test on the build machine unless it says "seen in the game".
 Most of this has had very little real play; see ROADMAP.md for what is known to be weak.
 
+## 0.36.0 (31 Dec 2026)
+- Fixed: abilities that happen in one instant (Target Acquired, Krak Grenades, Melta Bombs, Haywire, Assassin's Touch, Chains of Torment and more) did nothing at all.
+- All 337 abilities that commanders can press were tried once by a test. Effects from UA that were missing now work: morale that comes back faster or slower, squads that cannot lose morale, no jumping while held, faster or slower firing, accuracy changes, less ranged damage taken, and vehicles whose weapons are switched off.
+- The Inquisition's builder is the Archivist, as in UA.
+- The Sisters' Exorcist deals damage: its missiles hit through an ability, which the mod now follows.
+- Aircraft fly like aircraft when you fly one yourself (a rule): no standing still in the air, turning in a curve, W fast and S slow.
+
 ## 0.35.0 (31 Dec 2026)
 - Weapon upgrades for every vehicle that has them in UA (92 ordinary vehicles besides the titans), bought in the vehicle's own menu at UA's prices. The button names the next weapons.
 - A carrier's squad space can now hold a dropper as well as a chest. A vehicle with a dropper throws splash and lingering potions from its chests: harmful ones at enemies, the rest at friends. More droppers throw faster.

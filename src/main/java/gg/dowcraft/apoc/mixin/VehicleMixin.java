@@ -105,6 +105,15 @@ public abstract class VehicleMixin implements gg.dowcraft.apoc.kit.Hold.Bay, gg.
     @Inject(method = "tickControlled", at = @At("HEAD"), cancellable = true, remap = true)
     private void apoc$steer(net.minecraft.entity.player.PlayerEntity p, net.minecraft.util.math.Vec3d input, org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci) {
         VehicleEntity v = (VehicleEntity) (Object) this;
+        if (v.row() != null && gg.dowcraft.apoc.world.Heavy.plane(v) && gg.dowcraft.apoc.world.Heavy.aloft(v)) {
+            // in the air it comes round in a curve after your eyes
+            float r = gg.dowcraft.apoc.world.Heavy.bankRate(v.row()) / 20f, d = net.minecraft.util.math.MathHelper.wrapDegrees(p.getYaw() - v.getYaw()), y = v.getYaw() + Math.max(-r, Math.min(r, d));
+            v.setYaw(y);
+            v.setPitch(0);
+            v.prevYaw = v.bodyYaw = v.headYaw = y;
+            ci.cancel();
+            return;
+        }
         if (v.row() == null || !gg.dowcraft.apoc.world.Heavy.hull(v)) return;
         float rate = gg.dowcraft.apoc.world.Heavy.steerRate(v.row()) / 20f;
         float yaw;
@@ -121,6 +130,19 @@ public abstract class VehicleMixin implements gg.dowcraft.apoc.kit.Hold.Bay, gg.
     @Inject(method = "getControlledMovementInput", at = @At("RETURN"), cancellable = true, remap = true)
     private void apoc$drive(net.minecraft.entity.player.PlayerEntity p, net.minecraft.util.math.Vec3d input, org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<net.minecraft.util.math.Vec3d> cir) {
         VehicleEntity v = (VehicleEntity) (Object) this;
+        if (v.row() != null && gg.dowcraft.apoc.world.Heavy.plane(v) && gg.dowcraft.apoc.world.Heavy.aloft(v)) {
+            // no standing still and no sliding sideways: W full speed, nothing cruise, S slow; nose up or down with your eyes
+            net.minecraft.util.math.Vec3d in = cir.getReturnValue();
+            double go = p.forwardSpeed > 0 ? Math.max(in.z, 0.01) : p.forwardSpeed < 0 ? 0.2 : 0.35, y = in.y;
+            gg.dowcraft.Sheets.FlightRow f = v.flight();
+            if (p.forwardSpeed <= 0 && f != null) {
+                y = -Math.sin(Math.toRadians(p.getPitch())) * f.climb() * 3.0 * 0.6;
+                double high = v.getY() - v.getWorld().getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING, v.getBlockX(), v.getBlockZ());
+                if (y > 0 && high > f.maxHeight()) y = 0;
+            }
+            cir.setReturnValue(new net.minecraft.util.math.Vec3d(0, y, go));
+            return;
+        }
         if (v.row() == null || !gg.dowcraft.apoc.world.Heavy.hull(v)) return;
         net.minecraft.util.math.Vec3d was = cir.getReturnValue();
         cir.setReturnValue(new net.minecraft.util.math.Vec3d(gg.dowcraft.apoc.world.Heavy.walker(v) ? was.x * 0.7 : 0, was.y, was.z));

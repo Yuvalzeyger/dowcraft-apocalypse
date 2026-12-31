@@ -44,7 +44,7 @@ public final class Morale {
 
     /** A squad's soldier was hurt. */
     public static void hit(WarriorEntity w, float damage, boolean flame) {
-        if (!on || w.boss()) return;
+        if (!on || w.boss() || gg.dowcraft.apoc.kit.Buffs.fearless(w.getUuid())) return;
         String name = sbp(w);
         double max = most(name, w.faction());
         if (max <= 0) return;
@@ -64,7 +64,7 @@ public final class Morale {
 
     /** Fear itself: UA morale points taken from (or given back to) his squad. */
     public static void shake(WarriorEntity w, double points) {
-        if (!on || w.boss() || points == 0) return;
+        if (!on || w.boss() || points == 0 || points > 0 && gg.dowcraft.apoc.kit.Buffs.fearless(w.getUuid())) return;
         String name = sbp(w);
         double max = most(name, w.faction());
         if (max <= 0) return;
@@ -110,7 +110,7 @@ public final class Morale {
         if (!on) return;
         states.values().removeIf(s -> {
             double top = s.one == null ? 1 : Provisions.heart(s.one);
-            s.left = s.left > top ? Math.max(top, s.left - 0.02) : Math.min(top, s.left + (now - s.hit > 60 ? 0.08 : 0.02));
+            s.left = s.left > top ? Math.max(top, s.left - 0.02) : Math.min(top, s.left + (now - s.hit > 60 ? 0.08 : 0.02) * (s.one == null ? 1 : Math.max(0, Math.min(6, gg.dowcraft.apoc.kit.Buffs.mul(s.one.getUuid(), "morale_rate_squad_modifier")))));
             if (s.broken && s.left >= 0.35) { s.broken = false; if (s.one != null && s.one.isAlive()) Speech.heart(s.one, false); }
             return s.left >= 1;
         });

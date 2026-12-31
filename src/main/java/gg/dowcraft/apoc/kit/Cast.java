@@ -49,6 +49,8 @@ public final class Cast {
     public static boolean dealing;
 
     private static final class Run {
+        /** It has happened at least once: an instant ability must not be dropped before its one moment. */
+        boolean did;
         Ability a;
         ServerWorld w;
         LivingEntity by, target;
@@ -289,9 +291,10 @@ public final class Cast {
             long now = r.w.getTime();
             Buffs.now(now);
             if (now < r.next) continue;
-            boolean over = now > r.end && now > r.start;
+            boolean over = now > r.end && now > r.start && r.did;
             if (r.by.isRemoved() || r.by.isDead() && r.at == null || over) { runs.remove(i); continue; }
             apply(r, now);
+            r.did = true;
             r.next = now + Math.max(5, (long) (r.a.refresh() * 20));
             if (r.next > r.end) runs.remove(r);
         }
@@ -504,7 +507,7 @@ public final class Cast {
         if (slot == 1 && Warp.drive(p)) return;
         DowData.Role r = DowWorld.playerRole(p);
         if (r == null || p.getVehicle() instanceof VehicleEntity && slot == 0) { gg.dowcraft.world.Abilities.playerUse(p); return; }
-        if (leaps(r)) { if (slot == 0) { String no = grounded(r.row().ebps(), p, Tech.of(p.getUuid())); if (no != null) { say(p, no, Formatting.YELLOW); return; } gg.dowcraft.world.Abilities.playerUse(p); return; } slot--; }
+        if (leaps(r)) { if (slot == 0) { String no = Buffs.grounded(p.getUuid()) ? "Something holds you down: no jumping now." : grounded(r.row().ebps(), p, Tech.of(p.getUuid())); if (no != null) { say(p, no, Formatting.YELLOW); return; } gg.dowcraft.world.Abilities.playerUse(p); return; } slot--; }
         List<Ability> l = buttons(p, r);
         if (slot >= l.size()) {
             if (slot > 0) return;

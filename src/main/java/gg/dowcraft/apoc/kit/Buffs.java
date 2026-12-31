@@ -28,6 +28,8 @@ public final class Buffs {
     }
 
     public static synchronized boolean any(UUID who) { return all.containsKey(who); }
+    /** Does this one carry a change that came from this ability? */
+    public static synchronized boolean from(UUID who, String from) { Map<String, Map<String, Buff>> m = all.get(who); if (m == null) return false; for (Map<String, Buff> x : m.values()) if (x.containsKey(from)) return true; return false; }
     static void now(long t) { clock = t; }
 
     private static synchronized double sum(UUID who, String type, int how) {
@@ -49,14 +51,20 @@ public final class Buffs {
 
     public static boolean stuck(UUID who) { return flag(who, "enable_movement") < 0; }
     public static boolean mute(UUID who) { return flag(who, "enable_abilities") < 0; }
-    public static boolean unarmed(UUID who, boolean ranged) { return flag(who, "enable_general_combat") < 0 || flag(who, ranged ? "enable_shooting" : "enable_melee") < 0; }
+    public static boolean unarmed(UUID who, boolean ranged) { return flag(who, "enable_general_combat") < 0 || flag(who, ranged ? "enable_shooting" : "enable_melee") < 0 || jammed(who); }
+    /** UA switches weapons off one mount at a time (Curse of the Machine Spirits): here any mount switched off silences him. */
+    public static synchronized boolean jammed(UUID who) { Map<String, Map<String, Buff>> m = all.get(who); if (m == null) return false; for (int i = 1; i <= 8; i++) if (m.containsKey("enable_hardpoint_0" + i) && flag(who, "enable_hardpoint_0" + i) < 0) return true; return false; }
+    public static boolean grounded(UUID who) { return flag(who, "enable_squad_jump") < 0; }
+    public static boolean fearless(UUID who) { return flag(who, "enable_squad_morale_damage") < 0; }
+    /** Faster or slower firing counts as that much more or less damage. */
+    public static double pace(UUID who) { return 1 / Math.max(0.25, Math.min(4, mul(who, "reload_time_weapon_modifier"))); }
     public static boolean hidden(UUID who) { return flag(who, "enable_infiltration_veil_of_darkness") > 0 || flag(who, "enable_infiltration") > 0; }
     public static boolean mad(UUID who) { return flag(who, "enable_attack_allies") > 0 || flag(who, "lose_control") > 0; }
 
     /** How much of a hit gets through what protects him. */
     public static double ward(LivingEntity v, boolean ranged) {
         UUID id = v.getUuid();
-        double n = mul(id, ranged ? "health_rangedamage_received_1_modifier" : "health_meleedamage_received_modifier"), a = mul(id, "armour_modifier") + add(id, "armour_modifier") / 100;
+        double n = mul(id, ranged ? "health_rangedamage_received_1_modifier" : "health_meleedamage_received_modifier") * (ranged ? mul(id, "health_rangedamage_received_2_modifier") : 1), a = mul(id, "armour_modifier") + add(id, "armour_modifier") / 100;
         return a > 0 ? n / a : n;
     }
 

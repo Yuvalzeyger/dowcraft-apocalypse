@@ -17,7 +17,7 @@ public final class Newcomers {
     private static final List<Race> ALL = List.of(
         new Race("tyranids", "tyranids_race", "tyranids", "minecraft:nether_wart_block", "minecraft:purple_terracotta", "minecraft:block/nether_wart_block", "tyranids_hq", "tyranids_capillary_vein", "tyranids_ripperswarm", "idle_1", "run_1", "build_1", "-", 3, "chaos", "Tyranids"),
         new Race("daemons", "deamons_race", "daemons", "minecraft:crimson_hyphae", "minecraft:magma_block", "minecraft:block/crimson_stem", "daemon_hq", "daemon_listening_post", "daemon_lost_soul", "idle_1", "idle_1", "idle_1", "-", 4, "chaos", "Chaos Daemons"),
-        new Race("inquisition", "inquisition_daemonhunt_race", "inquisition_daemonhunt", "minecraft:polished_deepslate", "minecraft:red_concrete", "minecraft:block/polished_deepslate", "inquisition_tower_hq", "inquisition_imperial_icon", "inquisition_servitor_maintenance", "idle_1", "run_1", "repair_1", "vis_body,vis_head_1,vis_maintenance_arm_left,vis_maintenance_arm_right", 2, "sisters", "Inquisition"));
+        new Race("inquisition", "inquisition_daemonhunt_race", "inquisition_daemonhunt", "minecraft:polished_deepslate", "minecraft:red_concrete", "minecraft:block/polished_deepslate", "inquisition_tower_hq", "inquisition_imperial_icon", "inquisition_archivist", "idle_1", "platform_idle_long_1", "build_1", "-", 3, "sisters", "Inquisition"));
 
     private Newcomers() {}
 

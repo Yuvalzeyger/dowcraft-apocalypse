@@ -113,6 +113,15 @@ public final class Heavy {
     }
 
     /** Steered by its hull (tanks, trucks, bikes, walkers, titans), not by where the driver looks (aircraft and skimmers). */
+    /** A true aircraft (not a skimmer), with the rule for it on. */
+    public static boolean plane(VehicleEntity v) { return v.row() != null && flies(v) && Apex.armour(v.row().ebps()).contains("air") && Match.settings().on(WorldOption.FLIGHT_MODEL); }
+
+    /** High enough over the ground to count as flying. */
+    public static boolean aloft(VehicleEntity v) { return !v.isOnGround() && v.getY() - v.getWorld().getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING, v.getBlockX(), v.getBlockZ()) > 1.5; }
+
+    /** Degrees a second an aircraft turns: the giants wide, fighters tight. */
+    public static float bankRate(gg.dowcraft.Sheets.VehicleRow r) { return superheavy(r.ebps()) ? 35 : 80; }
+
     public static boolean hull(VehicleEntity v) { return v.row() != null && !flies(v); }
 
     /** Walks on legs and is no giant: Dreadnoughts, Sentinels, Killa Kans, Wraithlords, battlesuits. */

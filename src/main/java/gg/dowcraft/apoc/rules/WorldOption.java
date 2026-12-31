@@ -138,6 +138,7 @@ public enum WorldOption {
     DESTROY_TITAN("Titan weapons: how much they break", "Times the normal hole of every weapon of a titan or relic vehicle, all its guns and its fists. 0: they break nothing.", Type.TIMES, 2, 0, 8, false, 2),
     DESTROY_SUPER("Superweapons and strikes: how much they break", "Times the crater of superweapons, of the Basilisk Magnus and of orbital strikes. 0: no crater. The shape is set by Shells and superweapons dig craters.", Type.TIMES, 1, 0, 3, false, 1),
     DESTROY_STOMP("Titan feet: how wide they flatten", "Times the width of the path a titan or relic vehicle crushes. 0: it crushes nothing. What it may crush is set by Superheavies flatten the land.", Type.TIMES, 1, 0, 3, false, 1),
+    FLIGHT_MODEL("Aircraft fly like aircraft", "When you fly one yourself: it cannot stand still in the air, it turns in a curve after your eyes, W is full speed and S is slow. Off: aircraft hover and turn on the spot as before. Skimmers are not changed.", Type.TOGGLE, 1, 0, 1, false, 1),
     STOMP_KILLS("Titan stomp", "A walking titan or relic vehicle deals 55 damage to every foot soldier it steps on, its own side too. Giants on foot, vehicles and buildings are never stomped.", Type.TOGGLE, 1, 0, 1, false, 1),
     WEAPON_FEEL("Shots by weapon family", "Las and gauss beams are very fast, plasma is slow and glows, missiles fly slowly on a trail of smoke, cannon shells are heavy. Off: every shot flies alike.", Type.TOGGLE, 1, 0, 1, false, 1),
     SIEGE("Cannons break blocks", "Tanks, artillery, rockets and grenades knock blocks out of walls. Rifles and bolters don't, as in UA. Everything also means your house.", Type.CHOICE, 1, 0, 2, false, 1, "Off", "Built walls", "Everything"),
@@ -166,7 +167,7 @@ public enum WorldOption {
         GROUPS.put("Pace and income", List.of(PACE, PACE_INCOME, SCRIPT_TIME, SLOW_BUILD, SLOW_RESEARCH, TRAIN_TIME, SLOW_COOLDOWN, INCOME, AI_INCOME, INCOME_KIND, PRICES, DECAY, SPECIAL, RELIC_CAP, START_BONUS, ZONE_SIZE, ARMY_CAP, MY_CAP, FOE_CAP));
         GROUPS.put("Destruction", List.of(SIEGE, DESTROY_GRENADES, DESTROY_SHELLS, DESTROY_TITAN, BLAST_BLOCKS, DESTROY_SUPER, TRAMPLE, DESTROY_STOMP, STOMP_KILLS, MELTA, FIRE));
         GROUPS.put("Battle", List.of(INFILTRATION, CORPSES, TITAN_GUNS, BOSS_COUNT, BOSS_KIND, BOSS_PLACE, BOSS_PRIZE, DETECT, UA_STATS, BATTLE_LENGTH, ARTILLERY, MORALE, ABILITIES, UA_FX, VOICES, TRAITS, GARRISON, LEADERS, GLOBAL_REACH, STRIKE_REACH, BLASTS, CREEPER_BLAST, FRIENDLY_FIRE, FIRE_RATE, WEAPON_FEEL, SOLDIER_FEEL, FREE_REINFORCE, SMALL_SQUADS, MY_HIT, MY_TOUGH, FOE_HIT, FOE_TOUGH, KEEP_ITEMS, NEXT_MAN, ONE_LIFE));
-        GROUPS.put("Vehicles and titans", List.of(VEHICLE_SPEED, TRANSPORT_ROOM, TITAN_HOLD, TRAMPLE));
+        GROUPS.put("Vehicles and titans", List.of(VEHICLE_SPEED, TRANSPORT_ROOM, TITAN_HOLD, TRAMPLE, FLIGHT_MODEL));
         GROUPS.put("Villages, Nether, End", List.of(FOLK, FOLK_PACE, GOLEMS, NETHER_KEEPS, NETHER_GIFT, CHAOS_NETHER, DAEMONS, END_LORD, WILD));
         GROUPS.put("Raids and bases by the clock", List.of(EXPANSION, RAID_SPEED, RAID_SIZE, RAID_TARGET, RAID_GROWTH, RAID_NIGHT, RAID_SURVIVAL, INVASION_DAY, SETTLEMENTS));
     }

@@ -567,7 +567,8 @@ public final class Match {
                 n *= (float) ((Scale.weapons(a.faction, "max_damage_weapon_modifier", by, ranged) + Scale.weapons(a.faction, "min_damage_weapon_modifier", by, ranged)) / 2);
                 n *= (float) Trees.of(a, Trees.Effect.DAMAGE) * Biomass.deals(a.owner);
                 if (below.contains(a.id)) n *= 1.15f;
-                if (ranged) n *= (float) Math.min(1.5, mul(a.faction, "accuracy_weapon_modifier", a.ebp, a.id));
+                if (ranged) n *= (float) Math.min(1.5, mul(a.faction, "accuracy_weapon_modifier", a.ebp, a.id) * gg.dowcraft.apoc.kit.Buffs.mul(a.id, "entity_accuracy_modifier"));
+                n *= (float) gg.dowcraft.apoc.kit.Buffs.pace(a.id);
                 if (by instanceof WarriorEntity w && Morale.broken(w)) n *= ranged ? 0.2f : 0.5f;
                 if (by instanceof WarriorEntity w) n = gg.dowcraft.apoc.kit.Arms.hit(w, victim, n, ranged);
             } else if (by instanceof ServerPlayerEntity p) { from = DowWorld.playerFaction(p); n *= gg.dowcraft.apoc.kit.Traits.strength(p, from, ranged) * (float) Trees.of(p, Trees.Effect.DAMAGE); }
@@ -576,6 +577,7 @@ public final class Match {
         Census.Rec v = Census.get(victim.getUuid());
         if (v != null) {
             n *= (float) mul(v.faction, ranged ? "health_rangedamage_received_1_modifier" : "health_meleedamage_received_modifier", v.ebp, v.id);
+            if (ranged) n *= (float) gg.dowcraft.apoc.kit.Buffs.mul(v.id, "health_rangedamage_received_2_modifier");
             double armour = mul(v.faction, "armour_modifier", v.ebp, v.id);
             if (armour > 0) n /= (float) armour;
             n /= (float) Math.max(0.1, Trees.of(v, Trees.Effect.ARMOUR));

@@ -3,9 +3,9 @@
 Nothing here has a date. The order inside each part is the order it is meant to be done in.
 
 ## Next
-0. Vehicle weapon upgrades: a real choice between optional weapons, with the new gun seen and heard on the model. Tier 5 units and upgrades checked one by one. Commander abilities you press checked against UA.
-1. The General's melee weapon shows in the hand. The Exorcist's missiles do damage.
-2. Vehicles: a real flight model for aircraft and a turret that turns on the model (hull steering, walkers and the second weapon are in).
+0. Vehicle weapon upgrades: a real choice between optional weapons, with the new gun seen and heard on the model. Tier 5 units and upgrades checked one by one. The last UA ability effects the mod lacks (Mass Resurrection, switching production off, revealing the map, retaliation).
+1. The General's melee weapon shows in the hand.
+2. Vehicles: a turret that turns on the model; aircraft that bank when they turn (hull steering, walkers, the second weapon and a first flight model are in).
 3. A menu on the squad or vehicle itself: reinforce, buy weapons. Buildings only sell the research that unlocks them.
 4. Vehicles on mountains; commanders stuck at walls.
 7. Play-testing of 0.29.0: driving, voice lines, the computer's superweapons, slag deposits.

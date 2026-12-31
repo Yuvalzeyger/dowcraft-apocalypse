@@ -102,7 +102,14 @@ public final class Scale {
             }
             float mean = (r.num(0, d[0], d[1], d[2], "min_damage") + r.num(0, d[0], d[1], d[2], "max_damage")) / 2, acc = r.num(1, "accuracy");
             boolean melee = r.bool("melee_weapon");
-            return new Arm(n, mean * (melee || acc <= 0 ? 1 : Math.min(1, acc)) / Math.max(0.2f, r.num(1, "reload_time")), r.num(0, "max_range"), r.num(0, "area_effect", "area_effect_information", "radius"), melee, p);
+            float blast = r.num(0, "area_effect", "area_effect_information", "radius");
+            if (mean <= 0) {
+                // some weapons (the Exorcist's missiles) do nothing themselves: what they hit with is an ability set off on impact
+                gg.dowcraft.apoc.files.Ability x = gg.dowcraft.apoc.files.Ability.get(r.str("impact_ability"));
+                for (int i = 0; i < 6 && x != null && x.most() <= 0; i++) x = x.child().isEmpty() ? null : gg.dowcraft.apoc.files.Ability.get(x.child());
+                if (x != null && x.most() > 0) { mean = (x.least() + x.most()) / 2; blast = Math.max(blast, x.radius()); if (!x.pierce().isEmpty()) { p.clear(); p.putAll(x.pierce()); } }
+            }
+            return new Arm(n, mean * (melee || acc <= 0 ? 1 : Math.min(1, acc)) / Math.max(0.2f, r.num(1, "reload_time")), r.num(0, "max_range"), blast, melee, p);
         });
     }
 

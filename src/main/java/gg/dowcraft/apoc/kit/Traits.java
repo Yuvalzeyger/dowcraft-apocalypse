@@ -108,7 +108,8 @@ public final class Traits {
         if (!gg.dowcraft.apoc.world.Stealth.on()) p.removeStatusEffect(StatusEffects.INVISIBILITY);
         float n = (float) ((Buffs.mul(id, "max_damage_weapon_modifier") + Buffs.mul(id, "min_damage_weapon_modifier")) / 2);
         if (honour(r) && !Become.plain(p)) n *= (float) HONOUR_HIT;
-        if (ranged) n *= (float) Math.min(1.5, Buffs.mul(id, "accuracy_weapon_modifier"));
+        if (ranged) n *= (float) Math.min(1.5, Buffs.mul(id, "accuracy_weapon_modifier") * Buffs.mul(id, "entity_accuracy_modifier"));
+        n *= (float) Buffs.pace(id);
         if (!Match.settings().on(gg.dowcraft.apoc.rules.WorldOption.SOLDIER_FEEL)) return n;
         Body b = of(r.row().ebps());
         boolean moves = p.getServerWorld().getTime() - still.getOrDefault(id, 0L) < 12 && !p.isSneaking();
