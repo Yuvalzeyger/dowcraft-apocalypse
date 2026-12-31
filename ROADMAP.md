@@ -3,7 +3,8 @@
 Nothing here has a date. The order inside each part is the order it is meant to be done in.
 
 ## Next
-0. Titan upgrades into a proper menu on the titan (now a command), with the upgraded gun also seen and heard. Tier 5 units and upgrades checked one by one.
+0. Vehicle weapon upgrades: a real choice between optional weapons, with the new gun seen and heard on the model. Tier 5 units and upgrades checked one by one. Commander abilities you press checked against UA.
+1. The General's melee weapon shows in the hand. The Exorcist's missiles do damage.
 2. Vehicles: a real flight model for aircraft and a turret that turns on the model (hull steering, walkers and the second weapon are in).
 3. A menu on the squad or vehicle itself: reinforce, buy weapons. Buildings only sell the research that unlocks them.
 4. Vehicles on mountains; commanders stuck at walls.
@@ -21,6 +22,7 @@ Nothing here has a date. The order inside each part is the order it is meant to 
 - Only one setup has ever been used: Dawn of War Definitive Edition with the Ultimate Apocalypse THB test build.
 
 ## Later
+- A war table: a block in your house that opens the war map to aim artillery and superweapons and give orders to armies (idea, not decided).
 - Tyranid Hivemind prices from UA's own files.
 - The Inquisition Archivist as a unit; finishing the Tau, Eldar and Inquisition worker trees.
 - Lights per race with their own models.

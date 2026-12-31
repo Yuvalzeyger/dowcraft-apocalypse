@@ -62,10 +62,12 @@ public final class Garage {
         n.putInt("chests", bay(v).apoc$chests());
         n.putBoolean("support", support(v));
         boolean big = gg.dowcraft.apoc.world.Heavy.superheavy(v.row().ebps());
-        int step = Titans.step(v), most = big ? gg.dowcraft.apoc.world.Scale.steps(v.row().ebps()) : 0;
+        int step = Titans.step(v), most = gg.dowcraft.apoc.world.Scale.steps(v.row().ebps());
         n.putInt("guns", step); n.putInt("gunsMost", most);
-        if (step < most) { double[] c = gg.dowcraft.apoc.world.Scale.upgradePrice(v.row().ebps(), step + 1); n.putInt("gunsReq", (int) c[0]); n.putInt("gunsPow", (int) c[1]); }
+        if (step < most) { double[] c = gg.dowcraft.apoc.world.Scale.upgradePrice(v.row().ebps(), step + 1); n.putInt("gunsReq", (int) c[0]); n.putInt("gunsPow", (int) c[1]); StringBuilder nx = new StringBuilder(); for (var a : gg.dowcraft.apoc.world.Scale.armsAt(v.row().ebps(), step + 1)) nx.append(nx.length() > 0 ? ", " : "").append(a.name().replace('_', ' ')); n.putString("gunsNext", nx.toString()); }
         n.putBoolean("camp", v.getUuid().equals(camps.get(p.getUuid())));
+        n.putInt("droppers", Titans.droppers(v));
+        n.putInt("haveDrop", p.isCreative() ? 99 : p.getInventory().count(Items.DROPPER));
         n.putInt("have", p.isCreative() ? 99 : p.getInventory().count(Items.CHEST));
         PlanNet.send(p, n);
     }
@@ -86,6 +88,19 @@ public final class Garage {
                 if (chests < 1) break;
                 bay(v).apoc$cargo(chests - 1);
                 if (!p.isCreative()) p.getInventory().offerOrDrop(new ItemStack(Items.CHEST));
+                say(p, "The space is free for a squad again.", true);
+            }
+            case "dropper" -> {
+                if (Hold.used(v) + 1 > Hold.room(v)) { say(p, "Let a squad out first: there is no free space.", false); break; }
+                if (!p.isCreative()) { if (p.getInventory().count(Items.DROPPER) < 1) { say(p, "You need a dropper in your pockets.", false); break; } p.getInventory().remove(s -> s.isOf(Items.DROPPER), 1, p.getInventory()); }
+                Titans.droppers(v, Titans.droppers(v) + 1);
+                say(p, "One squad space is a dropper now. Put splash potions in its chests.", true);
+            }
+            case "undropper" -> {
+                int d = Titans.droppers(v);
+                if (d < 1) break;
+                Titans.droppers(v, d - 1);
+                if (!p.isCreative()) p.getInventory().offerOrDrop(new ItemStack(Items.DROPPER));
                 say(p, "The space is free for a squad again.", true);
             }
             case "open" -> { open(p, v, n.getInt("page")); return; }

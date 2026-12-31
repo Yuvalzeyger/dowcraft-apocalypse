@@ -131,6 +131,7 @@ final class Deed {
             if (car != null) {
                 var bay = (gg.dowcraft.apoc.kit.Hold.Bay) car;
                 bay.apoc$cargo(1);
+                gg.dowcraft.apoc.kit.Titans.droppers(car, 1);
                 log("car {} cargo size {}", car.row().id(), bay.apoc$cargo().size());
                 if (bay.apoc$cargo().size() > 0) bay.apoc$cargo().setStack(0, PotionContentsComponent.createStack(Items.SPLASH_POTION, Potions.STRONG_HARMING).copyWithCount(1));
                 shot.clearStatusEffects(); shot.setHealth(shot.getMaxHealth()); before = shot.getHealth();

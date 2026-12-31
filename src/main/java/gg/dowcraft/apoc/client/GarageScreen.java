@@ -24,13 +24,15 @@ final class GarageScreen extends Screen {
     protected void init() {
         row = 0;
         col = 0;
-        int all = n.getInt("all"), used = n.getInt("used"), chests = n.getInt("chests");
+        int all = n.getInt("all"), used = n.getInt("used"), chests = n.getInt("chests"), drops = n.getInt("droppers");
         button("Drive it yourself", "drive", 0, "You take the controls: W and S drive, A and D turn, look to aim, click to fire. G or sneak to get out.", true);
-        if (n.getInt("gunsMost") > 0) button(n.getInt("guns") >= n.getInt("gunsMost") ? "Weapons: fully upgraded" : "Upgrade weapons " + (n.getInt("guns") + 1) + "/" + n.getInt("gunsMost") + " (" + n.getInt("gunsReq") + " Req, " + n.getInt("gunsPow") + " Power)", "arm", 0, "Its next set of weapons, at UA's price.", n.getInt("guns") < n.getInt("gunsMost"));
+        if (n.getInt("gunsMost") > 0) button(n.getInt("guns") >= n.getInt("gunsMost") ? "Weapons: fully upgraded" : "Upgrade weapons " + (n.getInt("guns") + 1) + "/" + n.getInt("gunsMost") + " (" + n.getInt("gunsReq") + " Req, " + n.getInt("gunsPow") + " Power)", "arm", 0, "Its next set of weapons, at UA's price: " + n.getString("gunsNext") + ".", n.getInt("guns") < n.getInt("gunsMost"));
         if (all > 0) {
             for (int i = 0; i < Math.min(3, (chests + 1) / 2); i++) button(chests > 2 ? "Open cargo " + (i + 1) : "Open cargo", "open", i, "What this vehicle carries. It drops everything if it is destroyed.", true);
-            button("Swap a squad space for a chest", "chest", 0, "Uses a chest from your pockets and one free squad space. You can do it again until the whole vehicle is a cargo hauler.", used + chests < all && n.getInt("have") > 0);
+            button("Swap a squad space for a chest", "chest", 0, "Uses a chest from your pockets and one free squad space. You can do it again until the whole vehicle is a cargo hauler.", used + chests + drops < all && n.getInt("have") > 0);
             if (chests > 0) button("Take a chest out", "unchest", 0, "Frees the space for a squad again. The last chest has to be empty.", true);
+            button("Swap a squad space for a dropper" + (drops > 0 ? " (" + drops + ")" : ""), "dropper", 0, "Uses a dropper from your pockets and one free squad space. The vehicle then throws splash and lingering potions from its chests: harmful ones at enemies, the rest at friends who need them. Each dropper more makes it throw faster.", used + chests + drops < all && n.getInt("haveDrop") > 0);
+            if (drops > 0) button("Take a dropper out", "undropper", 0, "Frees the space for a squad again.", true);
             button("Everyone out", "out", 0, "All squads aboard get out here.", used > 0);
         }
         first = row;

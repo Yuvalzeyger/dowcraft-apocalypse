@@ -3,6 +3,10 @@
 Newest first. "Tested" means an automatic test on the build machine unless it says "seen in the game".
 Most of this has had very little real play; see ROADMAP.md for what is known to be weak.
 
+## 0.35.0 (31 Dec 2026)
+- Weapon upgrades for every vehicle that has them in UA (92 ordinary vehicles besides the titans), bought in the vehicle's own menu at UA's prices. The button names the next weapons.
+- A carrier's squad space can now hold a dropper as well as a chest. A vehicle with a dropper throws splash and lingering potions from its chests: harmful ones at enemies, the rest at friends. More droppers throw faster.
+
 ## 0.34.0 (31 Dec 2026)
 - While you drive: a bar that fills as the main gun loads.
 - Relic points now lie only at truly rare places: ancient cities, strongholds, woodland mansions, pillager outposts, ocean monuments on dry ground, and rare landscapes (mushroom fields, ice spikes, stony, frozen and jagged peaks, windswept hills, forests and savannas, cherry groves, eroded badlands, snowy slopes, savanna plateaus).

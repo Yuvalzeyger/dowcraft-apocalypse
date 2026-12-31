@@ -583,7 +583,8 @@ public final class Deeds {
         for (Census.Rec r : new ArrayList<>(Census.all())) {
             if (r.kind != Census.Kind.VEHICLE || !(r.live instanceof VehicleEntity v) || r.owner == null && !v.getCommandTags().contains(gg.dowcraft.apoc.ai.Larder.SUPPLY) || !v.isAlive() || !(v.getWorld() instanceof ServerWorld w)) continue;
             var cargo = ((gg.dowcraft.apoc.kit.Hold.Bay) v).apoc$cargo();
-            if (cargo == null || cargo.size() == 0 || w.getTime() - dropped.getOrDefault(r.id, -999L) < 160) continue;
+            int drops = r.owner == null ? 1 : gg.dowcraft.apoc.kit.Titans.droppers(v);
+            if (drops < 1 || cargo == null || cargo.size() == 0 || w.getTime() - dropped.getOrDefault(r.id, -999L) < 160 / drops) continue;
             for (int i = 0; i < cargo.size(); i++) {
                 ItemStack st = cargo.getStack(i);
                 if (!st.isOf(Items.SPLASH_POTION) && !st.isOf(Items.LINGERING_POTION)) continue;

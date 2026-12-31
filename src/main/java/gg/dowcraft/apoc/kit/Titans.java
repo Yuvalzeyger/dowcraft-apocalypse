@@ -91,8 +91,10 @@ public final class Titans {
         emplacements(s);
         if (!Match.settings().on(WorldOption.TITAN_GUNS)) return;
         for (Census.Rec r : new ArrayList<>(Census.all())) {
-            if (!(r.live instanceof VehicleEntity v) || !v.isAlive() || v.row() == null || !(v.getWorld() instanceof ServerWorld w) || !Heavy.superheavy(v.row().ebps())) continue;
+            if (!(r.live instanceof VehicleEntity v) || !v.isAlive() || v.row() == null || !(v.getWorld() instanceof ServerWorld w)) continue;
             int step = step(v);
+            boolean big = Heavy.superheavy(v.row().ebps());
+            if (!big && step == 0) continue;
             List<Scale.Arm> arms = Scale.armsAt(v.row().ebps(), step), plain = Scale.all(v.row().ebps());
             if (arms.size() < 2 && step == 0) continue;
             List<LivingEntity> foes = w.getEntitiesByClass(LivingEntity.class, Box.of(v.getPos(), 128, 60, 128), e -> e.isAlive() && e != v && v.isEnemy(e));
@@ -110,6 +112,8 @@ public final class Titans {
                 // the first gun is the one the vehicle fires itself; once upgraded, what the better gun does on top is added here
                 float share = 1;
                 if (first) { first = false; if (step == 0 || plain.isEmpty() || arm.perSecond() <= plain.get(0).perSecond()) continue; share = 1 - plain.get(0).perSecond() / arm.perSecond(); }
+                // an ordinary vehicle only fires what its upgrades added
+                if (!big && share == 1 && plain.stream().anyMatch(x -> x.name().equals(arm.name()))) continue;
                 if (fired >= 4) break;
                 double far = Math.min(60, Math.max(20, arm.range() * 0.85));
                 LivingEntity foe = null;
@@ -117,7 +121,7 @@ public final class Titans {
                 if (foe == null) continue;
                 hit(w, v, foe, arm, share);
                 // every gun of a titan knocks blocks out where it lands (slider DESTROY_TITAN)
-                gg.dowcraft.apoc.world.Siege.impact(w, foe.getPos().add(0, 0.5, 0), new gg.dowcraft.apoc.world.Siege.Gun(Math.min(900, 40 + arm.perSecond() * 0.4f), Math.max(1.5f, Math.min(6, arm.blast()))), v.faction(), Match.settings().get(WorldOption.DESTROY_TITAN));
+                gg.dowcraft.apoc.world.Siege.impact(w, foe.getPos().add(0, 0.5, 0), new gg.dowcraft.apoc.world.Siege.Gun(Math.min(900, 40 + arm.perSecond() * 0.4f), Math.max(1.5f, Math.min(6, arm.blast()))), v.faction(), big ? Match.settings().get(WorldOption.DESTROY_TITAN) : Match.settings().get(WorldOption.DESTROY_SHELLS));
                 Vec3d a = v.getPos().add(0, v.getHeight() * 0.7, 0), b = foe.getPos().add(0, foe.getHeight() * 0.6, 0), d = b.subtract(a).normalize();
                 for (double i = 2; i < a.distanceTo(b); i += 2) w.spawnParticles(ParticleTypes.CRIT, a.x + d.x * i, a.y + d.y * i, a.z + d.z * i, 1, 0, 0, 0, 0);
                 fired++;
@@ -126,12 +130,16 @@ public final class Titans {
         }
     }
 
+    /** Squad spaces of this vehicle that hold a dropper (kept on the vehicle itself). */
+    public static int droppers(VehicleEntity v) { for (String s : v.getCommandTags()) if (s.startsWith("apoc_drop_")) try { return Integer.parseInt(s.substring(10)); } catch (NumberFormatException e) { return 0; } return 0; }
+    public static void droppers(VehicleEntity v, int n) { v.getCommandTags().removeIf(s -> s.startsWith("apoc_drop_")); if (n > 0) v.addCommandTag("apoc_drop_" + n); }
+
     /** How many times this vehicle's weapons were upgraded (kept on the vehicle itself). */
     public static int step(VehicleEntity v) { for (String t : v.getCommandTags()) if (t.startsWith("apoc_guns_")) try { return Integer.parseInt(t.substring(10)); } catch (NumberFormatException e) { return 0; } return 0; }
 
     /** The next weapon upgrade of a titan or relic vehicle, at UA's price. */
     public static String upgrade(net.minecraft.server.network.ServerPlayerEntity p, VehicleEntity v) {
-        if (v.row() == null || !Heavy.superheavy(v.row().ebps())) return "Only titans and relic vehicles have weapon upgrades so far.";
+        if (v.row() == null) return "It has no weapon upgrades.";
         int now = step(v), most = Scale.steps(v.row().ebps());
         if (now >= most) return most == 0 ? "It has no weapon upgrades in UA." : "It carries its best weapons already.";
         double[] c = Scale.upgradePrice(v.row().ebps(), now + 1);

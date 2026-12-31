@@ -30,6 +30,7 @@ final class Check {
 
     static void tick(MinecraftServer s, ServerPlayerEntity p, int t) {
         if (t == 5) {
+            for (Sheets.VehicleRow r : Sheets.VEHICLES) log("SUP {}|{}|steps " + Scale.steps(r.ebps()) + "|room {}|guns {}|repair {}|builds {}|big {}|dps {}|tier {}|{}", r.id(), gg.dowcraft.apoc.files.UaUnits.nameOf(r.ebps()), gg.dowcraft.apoc.kit.Hold.room(r.ebps()), Scale.all(r.ebps()).size(), gg.dowcraft.apoc.files.UaUnits.repairs(r.ebps()), gg.dowcraft.apoc.files.UaUnits.builds(r.ebps()), Heavy.superheavy(r.ebps()), Math.round(Scale.all(r.ebps()).stream().mapToDouble(a -> a.perSecond()).sum()), gg.dowcraft.apoc.files.UaUnits.tierOf(r.ebps()), String.join(" / ", gg.dowcraft.apoc.files.UaUnits.help(r.ebps())));
             int n = 0, bad = 0;
             for (Sheets.RoleRow r : Sheets.ROLES) {
                 if (!r.tier().equals("commander")) continue;

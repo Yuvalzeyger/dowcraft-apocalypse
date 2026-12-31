@@ -91,7 +91,7 @@ public final class Hold {
     public static int room(String ebps) { return (int) Math.round(space(ebps).spots() * Match.settings().get(WorldOption.TRANSPORT_ROOM)); }
 
     /** What is left for squads once chests have taken their part. */
-    public static int room(VehicleEntity v) { return Math.max(0, room(v.row().ebps()) - ((Bay) v).apoc$chests()); }
+    public static int room(VehicleEntity v) { return Math.max(0, room(v.row().ebps()) - ((Bay) v).apoc$chests() - Titans.droppers(v)); }
 
     /** Every transport takes men on foot. Terminators need twice the space. */
     private static int needs(Space s, Size z) {
