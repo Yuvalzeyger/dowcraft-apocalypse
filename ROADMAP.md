@@ -24,7 +24,6 @@ Nothing here has a date. The order inside each part is the order it is meant to 
 - Tyranid Hivemind prices from UA's own files.
 - The Inquisition Archivist as a unit; finishing the Tau, Eldar and Inquisition worker trees.
 - Lights per race with their own models.
-- Possessed workers putting up the Daemons' buildings.
 - Trade: your own vehicle as carrier, ambushes, deliveries that survive a restart.
 - Bodies: an item for remains and carrying them. A water audit of every vehicle.
 - Practice wars. Roles and lore for the language-model commanders.
