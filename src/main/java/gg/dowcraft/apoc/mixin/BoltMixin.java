@@ -69,6 +69,8 @@ public abstract class BoltMixin {
     private void apoc$hit(HitResult hit, CallbackInfo ci) {
         BoltEntity b = (BoltEntity) (Object) this;
         if (!(b.getWorld() instanceof ServerWorld w)) return;
+        // UA's own picture and sound of this weapon landing
+        if (hit.getType() != HitResult.Type.MISS) gg.dowcraft.apoc.files.Impacts.landed(w, hit.getPos(), gg.dowcraft.apoc.world.Siege.weaponOf(b.getOwner()), hit instanceof net.minecraft.util.hit.EntityHitResult eh ? eh.getEntity() : null);
         if (hit.getType() != HitResult.Type.MISS && apoc$family == 2) w.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, hit.getPos().x, hit.getPos().y, hit.getPos().z, 14, 0.3, 0.3, 0.3, 0.06);
         if (hit.getType() != HitResult.Type.MISS && apoc$family == 3) w.spawnParticles(ParticleTypes.EXPLOSION, hit.getPos().x, hit.getPos().y, hit.getPos().z, 2, 0.3, 0.3, 0.3, 0);
         if (hit.getType() != HitResult.Type.MISS) Siege.spark(w, hit.getPos(), b.getOwner(), hit instanceof net.minecraft.util.hit.EntityHitResult z ? z.getEntity() : null);

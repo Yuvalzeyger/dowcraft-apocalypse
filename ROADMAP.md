@@ -4,12 +4,11 @@ Nothing here has a date. The order inside each part is the order it is meant to 
 
 ## Next
 0. Titan upgrades into a proper menu on the titan (now a command), with the upgraded gun also seen and heard. Tier 5 units and upgrades checked one by one.
-1. Weapons that feel like their UA counterparts: UA's own reload and burst rhythm, UA's tracers and impacts (shots by family are in since 0.32.0).
-2. More kinds of vehicle control: real flight for aircraft, strafing walkers, bikes, a turret that turns on the model, all guns of a vehicle (main, secondary, cycling), reload shown on screen.
+1. Weapons: UA's burst rhythm for every infantry weapon, and a reload bar for the main gun (shots by family and UA's impacts are in).
+2. Vehicles: a real flight model for aircraft and a turret that turns on the model (hull steering, walkers and the second weapon are in).
 3. A menu on the squad or vehicle itself: reinforce, buy weapons. Buildings only sell the research that unlocks them.
 4. Vehicles on mountains; commanders stuck at walls.
 5. Relic points only at the rare places of the agreed list.
-6. The in-game Codex guide brought up to date.
 7. Play-testing of 0.29.0: driving, voice lines, the computer's superweapons, slag deposits.
 
 ## Known weak spots

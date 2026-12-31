@@ -148,6 +148,49 @@ public final class Titans {
         return "Upgrade " + (now + 1) + " of " + most + ". It now carries: " + b.substring(0, Math.max(0, b.length() - 2)) + ".";
     }
 
+    private static final java.util.Map<String, Long> ready = new java.util.HashMap<>();
+
+    private static int picked(VehicleEntity v) { for (String t : v.getCommandTags()) if (t.startsWith("apoc_sel_")) try { return Integer.parseInt(t.substring(9)); } catch (NumberFormatException e) { return 0; } return 0; }
+
+    /** The driver's other guns: everything after the main gun. "next" picks the next one, "fire" shoots the picked one where he looks. */
+    public static void second(net.minecraft.server.network.ServerPlayerEntity p, VehicleEntity v, boolean fire) {
+        if (v.row() == null || !(v.getWorld() instanceof ServerWorld w)) return;
+        List<Scale.Arm> guns = new ArrayList<>();
+        for (Scale.Arm a : Scale.armsAt(v.row().ebps(), step(v))) if (!a.melee() && a.perSecond() > 0) guns.add(a);
+        if (guns.size() < 2) { if (!fire) p.sendMessage(net.minecraft.text.Text.literal("It has one gun: click to fire it."), true); return; }
+        guns.remove(0);
+        int at = Math.floorMod(picked(v), guns.size());
+        if (!fire) {
+            at = (at + 1) % guns.size();
+            v.getCommandTags().removeIf(t -> t.startsWith("apoc_sel_"));
+            v.addCommandTag("apoc_sel_" + at);
+            p.sendMessage(net.minecraft.text.Text.literal("Second weapon: " + guns.get(at).name().replace('_', ' ') + " (" + (at + 1) + " of " + guns.size() + "). Right-click fires it.").formatted(net.minecraft.util.Formatting.GOLD), true);
+            return;
+        }
+        Scale.Arm arm = guns.get(at);
+        String key = v.getUuid() + "|" + at;
+        long now = w.getTime(), free = ready.getOrDefault(key, 0L);
+        if (free > now) { p.sendMessage(net.minecraft.text.Text.literal(arm.name().replace('_', ' ') + ": loading, " + String.format(java.util.Locale.ROOT, "%.1f", (free - now) / 20.0) + " s").formatted(net.minecraft.util.Formatting.YELLOW), true); return; }
+        float reload = shell(arm.name())[0];
+        double far = Math.max(16, Math.min(Match.settings().get(WorldOption.ARTILLERY), arm.range() * 0.85));
+        Vec3d eye = p.getEyePos(), dir = p.getRotationVec(1), end = eye.add(dir.multiply(far));
+        net.minecraft.util.hit.HitResult block = w.raycast(new net.minecraft.world.RaycastContext(eye, end, net.minecraft.world.RaycastContext.ShapeType.COLLIDER, net.minecraft.world.RaycastContext.FluidHandling.NONE, p));
+        Vec3d stop = block.getType() == net.minecraft.util.hit.HitResult.Type.MISS ? end : block.getPos();
+        net.minecraft.util.hit.EntityHitResult eh = net.minecraft.entity.projectile.ProjectileUtil.raycast(p, eye, stop, new Box(eye, stop).expand(1.5), e -> e instanceof LivingEntity && e.isAlive() && e != v && e != p && !v.hasPassenger(e), eye.squaredDistanceTo(stop));
+        Vec3d at2 = eh != null ? eh.getPos() : stop;
+        ready.put(key, now + (long) (reload * 20));
+        Vec3d from = v.getPos().add(0, v.getHeight() * 0.7, 0), way = at2.subtract(from).normalize();
+        for (double i = 2; i < from.distanceTo(at2); i += 1.5) w.spawnParticles(ParticleTypes.CRIT, from.x + way.x * i, from.y + way.y * i, from.z + way.z * i, 1, 0, 0, 0, 0);
+        w.playSound(null, v.getBlockPos(), SoundEvents.ENTITY_FIREWORK_ROCKET_LARGE_BLAST, SoundCategory.PLAYERS, 1.4f, 0.7f);
+        gg.dowcraft.apoc.files.Flash.fired(w, from, way, v);
+        double blast = Math.min(8, arm.blast());
+        if (blast >= 1.2) { for (LivingEntity e : w.getEntitiesByClass(LivingEntity.class, Box.of(at2, blast * 2, blast * 2, blast * 2), e -> e.isAlive() && e != v && e != p && e.squaredDistanceTo(at2) <= blast * blast && (v.isEnemy(e) || Match.settings().on(WorldOption.FRIENDLY_FIRE)))) hit(w, v, e, arm, reload * (float) Math.max(0.3, 1 - 0.7 * Math.sqrt(e.squaredDistanceTo(at2)) / blast)); w.spawnParticles(ParticleTypes.EXPLOSION, at2.x, at2.y + 0.5, at2.z, 3, blast / 3, 0.3, blast / 3, 0); }
+        else if (eh != null && eh.getEntity() instanceof LivingEntity foe) hit(w, v, foe, arm, reload);
+        gg.dowcraft.apoc.world.Siege.impact(w, at2, new gg.dowcraft.apoc.world.Siege.Gun(Math.min(900, 40 + arm.perSecond() * 0.4f), Math.max(1.5f, Math.min(6, arm.blast()))), v.faction(), gg.dowcraft.apoc.world.Siege.times(v));
+        gg.dowcraft.apoc.files.Impacts.landed(w, at2, arm.name(), eh == null ? null : eh.getEntity());
+        p.sendMessage(net.minecraft.text.Text.literal(arm.name().replace('_', ' ') + " fired. Loaded again in " + String.format(java.util.Locale.ROOT, "%.1f", reload) + " s").formatted(net.minecraft.util.Formatting.GREEN), true);
+    }
+
     private static void hit(ServerWorld w, VehicleEntity v, LivingEntity foe, Scale.Arm arm) { hit(w, v, foe, arm, 1); }
 
     private static void hit(ServerWorld w, VehicleEntity v, LivingEntity foe, Scale.Arm arm, float share) {

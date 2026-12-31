@@ -41,9 +41,9 @@ public class ApocClient implements ClientModInitializer {
     public static final Map<java.util.UUID, int[]> cast = new java.util.concurrent.ConcurrentHashMap<>();
     public static int squads = -1, squadCap, vehicles, vehicleCap;
     public static boolean showPanel = true;
-    private static boolean wasDriving;
+    private static boolean wasDriving, wasUsing;
     private static net.minecraft.client.option.Perspective before;
-    private static KeyBinding spawnKey, driveKey, rulesKey, panelKey, planKey, travelKey, techKey, mapKey, armyKey, sendKey, becomeKey, wheelKey;
+    private static KeyBinding gunKey, spawnKey, driveKey, rulesKey, panelKey, planKey, travelKey, techKey, mapKey, armyKey, sendKey, becomeKey, wheelKey;
 
     /** One of UA's pictures, any size. */
     static void picture(net.minecraft.client.gui.DrawContext d, net.minecraft.util.Identifier id, int x, int y, int size) { com.mojang.blaze3d.systems.RenderSystem.enableBlend(); d.drawTexture(id, x, y, size, size, 0, 0, 1, 1, 1, 1); com.mojang.blaze3d.systems.RenderSystem.disableBlend(); }
@@ -75,7 +75,8 @@ public class ApocClient implements ClientModInitializer {
         wheelKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.dowcraft_apocalypse.wheel", GLFW.GLFW_KEY_LEFT_ALT, "key.categories.dowcraft_apocalypse"));
         becomeKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.dowcraft_apocalypse.become", GLFW.GLFW_KEY_O, "key.categories.dowcraft_apocalypse"));
         techKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.dowcraft_apocalypse.tech", GLFW.GLFW_KEY_K, "key.categories.dowcraft_apocalypse"));
-        spawnKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.dowcraft_apocalypse.spawn", GLFW.GLFW_KEY_J, "key.categories.dowcraft_apocalypse"));
+        gunKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.dowcraft_apocalypse.gun", GLFW.GLFW_KEY_V, "key.categories.dowcraft_apocalypse"));
+        spawnKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.dowcraft_apocalypse.spawn", GLFW.GLFW_KEY_F7, "key.categories.dowcraft_apocalypse"));
         driveKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.dowcraft_apocalypse.drive", GLFW.GLFW_KEY_G, "key.categories.dowcraft_apocalypse"));
         travelKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.dowcraft_apocalypse.travel", GLFW.GLFW_KEY_H, "key.categories.dowcraft_apocalypse"));
         ClientPlayNetworking.registerGlobalReceiver(gg.dowcraft.apoc.plan.PlanNet.Tell.ID, (m, c) -> PlanTool.hear(m.nbt()));
@@ -92,7 +93,7 @@ public class ApocClient implements ClientModInitializer {
             d.fill(x + 1, y + 1, x + 1 + (int) (180 * part), y + 6, part > 0.5f ? 0xFF3FBF3F : part > 0.25f ? 0xFFE0B020 : 0xFFD03030);
             String name = v.getName().getString() + "  " + (int) v.getHealth() + " / " + (int) v.getMaxHealth();
             d.drawTextWithShadow(c.textRenderer, name, x, y - 10, 0xFFFFFF);
-            String keys = "W S drive  A D turn  click fire  [" + driveKey.getBoundKeyLocalizedText().getString() + "] out";
+            String keys = "click: main gun  right-click: second gun  [" + gunKey.getBoundKeyLocalizedText().getString() + "] next gun  [" + driveKey.getBoundKeyLocalizedText().getString() + "] out";
             d.drawTextWithShadow(c.textRenderer, keys, x + 182 - c.textRenderer.getWidth(keys), y - 10, 0xB0B0B0);
         });
         HudRenderCallback.EVENT.register(PlanTool::hint);
@@ -103,6 +104,13 @@ public class ApocClient implements ClientModInitializer {
             while (wheelKey.wasPressed()) if (c.currentScreen == null && c.player != null) c.setScreen(new WheelScreen(wheelKey));
             while (sendKey.wasPressed()) if (c.currentScreen == null && c.player != null) ArmyScreen.send(c);
             while (techKey.wasPressed()) if (c.currentScreen == null && c.player != null) TechScreen.open(c, null);
+            // in the driver's seat: right-click fires the second weapon, the gun key picks which one
+            if (c.player != null && c.player.getVehicle() instanceof gg.dowcraft.entity.VehicleEntity && c.currentScreen == null) {
+                while (gunKey.wasPressed()) c.player.networkHandler.sendChatCommand("gun next");
+                boolean use = c.options.useKey.isPressed();
+                if (use && !wasUsing) c.player.networkHandler.sendChatCommand("gun fire");
+                wasUsing = use;
+            } else wasUsing = false;
             while (spawnKey.wasPressed()) if (c.player != null && c.currentScreen == null) { if (c.player.isCreative() || c.player.hasPermissionLevel(2)) c.setScreen(new SpawnScreen()); else c.player.sendMessage(net.minecraft.text.Text.literal("The spawn list is for creative mode."), true); }
             while (driveKey.wasPressed()) if (c.player != null) c.player.networkHandler.sendChatCommand("drive");
             // behind the vehicle while you drive it, back to your own eyes when you get out

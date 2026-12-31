@@ -115,6 +115,9 @@ public final class Heavy {
     /** Steered by its hull (tanks, trucks, bikes, walkers, titans), not by where the driver looks (aircraft and skimmers). */
     public static boolean hull(VehicleEntity v) { return v.row() != null && !flies(v); }
 
+    /** Walks on legs and is no giant: Dreadnoughts, Sentinels, Killa Kans, Wraithlords, battlesuits. */
+    public static boolean walker(VehicleEntity v) { return v.row() != null && !superheavy(v.row().ebps()) && v.row().id().toLowerCase(java.util.Locale.ROOT).matches(".*(dreadnought|sentinel|killa|kan|dread|wraithlord|walker|defiler|penitent|crisis|talos|spyder|broadside|battlesuit).*"); }
+
     /** Degrees a second the hull turns under a driver's hands: giants at UA's own rate, bikes 200, walkers 130, the rest 100. */
     public static float steerRate(gg.dowcraft.Sheets.VehicleRow r) {
         if (superheavy(r.ebps())) return turnRate(r.ebps());

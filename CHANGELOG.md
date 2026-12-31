@@ -3,6 +3,13 @@
 Newest first. "Tested" means an automatic test on the build machine unless it says "seen in the game".
 Most of this has had very little real play; see ROADMAP.md for what is known to be weak.
 
+## 0.33.0 (31 Dec 2026)
+- Codex: a new "Keys" page that lists every hotkey with what it is bound to right now, plus the mouse actions. New guide pages: Vehicles and titans, Superweapons, Destruction, Commanders, Hidden units, Food and villages at war, Creative mode.
+- UA's own impact effects and sounds where a shot lands: on flesh, on armour, into grass, dirt, rock or water.
+- Walkers (Dreadnoughts, Sentinels, Killa Kans, Wraithlords, battlesuits) turn after your eyes and can step sideways.
+- The driver's second weapon: right click fires it where you look, a key picks the next one, each with UA's reload time.
+- The creative spawn list moved to F7.
+
 ## 0.32.0 (31 Dec 2026)
 - Menus instead of commands: sneak and right-click any vehicle of yours for its menu, with "Drive it yourself" and, on titans and relic vehicles, "Upgrade weapons" with the price. In creative mode, key J opens a list of every soldier, vehicle and building to spawn, with a search box.
 - Shots by weapon family (new rule, on by default): las, gauss and rail shots are very fast with sparks; plasma is slow, glows and bursts on impact; missiles fly slowly on smoke; cannon shells are heavy; shuriken and needles are quick.

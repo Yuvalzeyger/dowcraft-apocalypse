@@ -61,6 +61,9 @@ public final class ApocCommands {
                 if (best == null) for (gg.dowcraft.entity.VehicleEntity v : p.getServerWorld().getEntitiesByClass(gg.dowcraft.entity.VehicleEntity.class, p.getBoundingBox().expand(16), x -> x.isAlive() && (p.getUuid().equals(x.owner()) || p.isCreative()))) if (best == null || v.squaredDistanceTo(p) < best.squaredDistanceTo(p)) best = v;
                 return say(c, best == null ? "No vehicle of yours within 16 blocks." : gg.dowcraft.apoc.kit.Titans.upgrade(p, best));
             }));
+            // the driver's second weapon: /gun fire (right-click while driving), /gun next (key V)
+            d.register(CommandManager.literal("gun").then(CommandManager.literal("fire").executes(c -> { ServerPlayerEntity p = c.getSource().getPlayerOrThrow(); if (p.getVehicle() instanceof gg.dowcraft.entity.VehicleEntity v) gg.dowcraft.apoc.kit.Titans.second(p, v, true); return 1; }))
+                    .then(CommandManager.literal("next").executes(c -> { ServerPlayerEntity p = c.getSource().getPlayerOrThrow(); if (p.getVehicle() instanceof gg.dowcraft.entity.VehicleEntity v) gg.dowcraft.apoc.kit.Titans.second(p, v, false); return 1; })));
             // /drive (key G): get into your nearest vehicle and drive it yourself, or get out again
             d.register(CommandManager.literal("drive").executes(c -> {
                 ServerPlayerEntity p = c.getSource().getPlayerOrThrow();

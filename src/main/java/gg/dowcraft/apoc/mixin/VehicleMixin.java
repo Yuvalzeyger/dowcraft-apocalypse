@@ -107,8 +107,11 @@ public abstract class VehicleMixin implements gg.dowcraft.apoc.kit.Hold.Bay, gg.
         VehicleEntity v = (VehicleEntity) (Object) this;
         if (v.row() == null || !gg.dowcraft.apoc.world.Heavy.hull(v)) return;
         float rate = gg.dowcraft.apoc.world.Heavy.steerRate(v.row()) / 20f;
+        float yaw;
+        // a walker turns its body after your eyes, as fast as its legs allow, and can step sideways
+        if (gg.dowcraft.apoc.world.Heavy.walker(v)) { float d = net.minecraft.util.math.MathHelper.wrapDegrees(p.getYaw() - v.getYaw()); yaw = v.getYaw() + Math.max(-rate, Math.min(rate, d)); }
         // backing up, the hull swings the other way, as a tank does
-        float yaw = v.getYaw() - Math.signum(p.sidewaysSpeed) * rate * (p.forwardSpeed < 0 ? -1 : 1);
+        else yaw = v.getYaw() - Math.signum(p.sidewaysSpeed) * rate * (p.forwardSpeed < 0 ? -1 : 1);
         v.setYaw(yaw);
         v.setPitch(0);
         v.prevYaw = v.bodyYaw = v.headYaw = yaw;
@@ -120,6 +123,6 @@ public abstract class VehicleMixin implements gg.dowcraft.apoc.kit.Hold.Bay, gg.
         VehicleEntity v = (VehicleEntity) (Object) this;
         if (v.row() == null || !gg.dowcraft.apoc.world.Heavy.hull(v)) return;
         net.minecraft.util.math.Vec3d was = cir.getReturnValue();
-        cir.setReturnValue(new net.minecraft.util.math.Vec3d(0, was.y, was.z));
+        cir.setReturnValue(new net.minecraft.util.math.Vec3d(gg.dowcraft.apoc.world.Heavy.walker(v) ? was.x * 0.7 : 0, was.y, was.z));
     }
 }

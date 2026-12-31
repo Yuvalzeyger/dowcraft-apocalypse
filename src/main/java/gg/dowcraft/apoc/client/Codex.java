@@ -161,13 +161,45 @@ public final class Codex extends Screen {
 
     private void page(String name, String... text) { pages.add(new Page(name, null, () -> List.of(text))); }
 
+    /** Every key of the base mod and of this one, with what it is bound to right now. */
+    private List<String> keys() {
+        List<String> l = new java.util.ArrayList<>();
+        l.add("These are your keys as they are set right now. Change them in Options, Controls.");
+        l.add("");
+        var c = net.minecraft.client.MinecraftClient.getInstance();
+        String last = "";
+        java.util.List<net.minecraft.client.option.KeyBinding> all = new java.util.ArrayList<>(java.util.Arrays.asList(c.options.allKeys));
+        all.removeIf(k -> !k.getCategory().contains("dowcraft"));
+        all.sort(java.util.Comparator.comparing((net.minecraft.client.option.KeyBinding k) -> k.getCategory()).thenComparing(k -> Text.translatable(k.getTranslationKey()).getString()));
+        for (var k : all) {
+            String cat = Text.translatable(k.getCategory()).getString();
+            if (!cat.equals(last)) { if (!last.isEmpty()) l.add(""); l.add(cat + ":"); last = cat; }
+            l.add("  " + k.getBoundKeyLocalizedText().getString() + ": " + Text.translatable(k.getTranslationKey()).getString());
+        }
+        l.add("");
+        l.add("Without a key of their own:");
+        l.add("  Sneak + right-click a vehicle of yours: its menu (drive it, upgrade its weapons, cargo).");
+        l.add("  In the driver's seat: left click fires the main gun, right click the second gun.");
+        l.add("  Right-click a building of yours: its menu. Superweapons are buttons there; the war map opens to pick the target.");
+        l.add("  Use an Honour on a commander: one level, with its wargear.");
+        return l;
+    }
+
     private void guide() {
+        pages.add(new Page("Keys", null, this::keys));
+        page("Vehicles and titans", "Sneak and right-click a vehicle of yours for its menu, or press the drive key next to it: you take the controls.", "", "Tanks, trucks, bikes and titans steer by the hull: W and S drive, A and D turn. Bikes turn fast, titans slowly. Walkers turn after your eyes and can step sideways. Aircraft and skimmers follow where you look.", "", "Left click fires the main gun. Right click fires the second gun; the gun key picks which one. A bar shows the vehicle's health.", "", "Titans and relic vehicles can buy better weapons in their menu, at UA's prices.", "", "A walking titan deals 55 damage to every foot soldier it steps on, yours too (a rule).");
+        page("Superweapons", "Each race's superweapon building has its superweapons as buttons in its menu. Press one and the war map opens: click where it lands, anywhere in the world.", "", "They cost what they cost in UA and load for ten minutes or more. When the pace of the war is slowed, a superweapon loads for an hour.", "", "The thermonuclear generators' Boost W.O.M.D. halves the loading while it lasts.", "", "Computer armies on their last tier use them too (a rule); you get 30 seconds of warning.", "", "Game enders like the Exterminatus are not in the game.");
+        page("Destruction", "What breaks blocks is set in the rules under Destruction: grenades, cannons and artillery, titan weapons, superweapons, titan feet. Each has a slider; 0 switches it off.", "", "Superweapons and the Basilisk Magnus dig craters. Bedrock, obsidian and chests stay.");
+        page("Commanders", "Commanders have levels and wargear, as in UA.", "", "While bosses roam and leave Honours: an Honour is an item. Use it on any commander with wargear and he rises one level, with all the wargear of that level for free. If he has to choose between pieces, a window opens.", "", "With bosses switched off, or with another boss prize: you buy levels and wargear at UA's prices in the army panel, under Heroes.");
+        page("Hidden units", "Infiltrators are always hidden. They show for a moment when they use an ability or touch an enemy, and near detectors.", "", "Enemy soldiers cannot target what they cannot see, and enemy armies hide their own infiltrators the same way.");
+        page("Food and villages at war", "With the food rule, enemy bases keep a field: wreck it and their troops go hungry. Their far attacks bring a supply vehicle: destroy it and the attack goes home.", "", "With Protect the village, every army has a village near its first base. An army whose villagers are all dead has lost. Orks, Daemons and Tyranids cannot use their village and start richer instead.");
+        page("Creative mode", "The spawn key opens a list of every soldier, vehicle and building. Type to search, pick how many, click one: it stands where you were looking.", "", "The rule Instant everything finishes buildings, research and tiers at once.");
         page("Money", "You buy everything with Requisition and Power. Both go straight into your bank, and the panel at the top right shows what you earn a minute.", "", "Requisition comes from your Headquarters and from points you hold. Power comes from generators.", "", "Points and generators slowly run dry, as in UA. New ones pay in full again.", "", "Necrons have no Requisition, only Power. Orks have no squad limit: they count their boyz.");
         page("Tiers", "A new base has no tier. You climb from tier I to V at your Headquarters.", "", "Each step needs certain buildings and costs more than the last. Tier V also needs a captured critical point, and those only lie in the End.");
-        page("Points", "Strategic points give Requisition. Take one by standing on it.", "", "A listening post on a point protects it and gives you land to build on.", "", "Relic points lie at rare places. Relics pay for titans and the strongest units, and you start with none.", "", "Slag deposits are the only ground for the big thermo generators.");
+        page("Points", "Strategic points give Requisition. Take one by standing on it.", "", "A listening post on a point protects it and gives you land to build on.", "", "Relic points lie at rare places. Relics pay for titans and the strongest units, and you start with none.", "", "Slag deposits are the only ground for the big thermo generators. You do not capture them: put the generator within 10 blocks of a free deposit and it is yours, one generator a deposit.");
         page("Building", "You can only build inside the bubble around your Headquarters and listening posts.", "", "Press B for plans: flat ground, roads, houses, farms, walls, or your own blueprint. Workers bring what they dig up to your store and fill holes from it.");
         page("Workers", "Hire them at your Headquarters: each Headquarters supports 4. The Worker Remote (craft it from redstone, an iron ingot and a stick; you get one with your first Headquarters) opens their screen: what they do, and buttons for every job they know.", "At first they only bring wood. Each tier lets you research a worker upgrade at the Headquarters (K): stone, then coal, iron, gold, diamonds, and faster work each time, like better tools.", "Workers who gather don't build. They also patch walls and fix damaged buildings by themselves.");
-        page("Leading your army", "J opens your army: every squad with its health and orders.", "Y sends the picked squads to where you look.", "N opens the map.", "K opens research.", "H travels between your bases.", "O makes you the soldier in front of you. The one you were fights on. If you die near your men, you carry on as the next one.");
+        page("Leading your army", "The army key opens your army: every squad with its health and orders. From there you send squads, and the war map shows the land you have charted: click a squad, then a place.", "All keys are on the Keys page.", "The become key makes you the soldier in front of you. The one you were fights on. If you die near your men, you carry on as the next one.");
         page("Your own soldier", "You play one soldier. His speed, health, weapons and abilities come from UA.", "", "Abilities sit on R, X, C and N, and the bar shows when they are ready.", "", "Heavy guns have to be set up: stand still until it is ready, then fire until you move.", "", "Killing champions gives your commander levels and wargear.");
         page("Enemy armies", "Every enemy army has its own base, money and research. It takes points, attacks, defends and expands like you do.", "", "Some commanders walk the land themselves. Write @ and a name in chat to talk to one: truces, tribute and threats all work.");
         page("Villages", "A village is worth holding. Win its people over, or take the point in its middle and build a Listening Post on it: that is your Village Post.", "", "Then you decide what the village is for. Every race has its own ways.");
