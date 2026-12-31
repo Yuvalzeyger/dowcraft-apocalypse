@@ -111,8 +111,20 @@ public final class Heavy {
         });
     }
 
+    /** Steered by its hull (tanks, trucks, bikes, walkers, titans), not by where the driver looks (aircraft and skimmers). */
+    public static boolean hull(VehicleEntity v) { return v.row() != null && !flies(v); }
+
+    /** Degrees a second the hull turns under a driver's hands: giants at UA's own rate, bikes 200, walkers 130, the rest 100. */
+    public static float steerRate(gg.dowcraft.Sheets.VehicleRow r) {
+        if (superheavy(r.ebps())) return turnRate(r.ebps());
+        String n = r.id().toLowerCase(java.util.Locale.ROOT);
+        return n.matches(".*(bike|jetbike|trike|buggy|trakk|speeder).*") ? 200 : n.matches(".*(dreadnought|sentinel|killa|kan|dread|wraithlord|walker|defiler|penitent|crisis|talos|spyder).*") ? 130 : 100;
+    }
+
     /** Big machines turn slowly: the body follows where it wants to face, so many degrees a tick and no more. */
     private static void turn(VehicleEntity v) {
+        // a driver steers within the hull's own rate already
+        if (v.hasControllingPassenger()) { faced.put(v.getId(), v.getYaw()); return; }
         float max = turnRate(v.row().ebps()) / 20f, now = v.getYaw();
         Float was = faced.get(v.getId());
         if (was == null || v.age < 5) { faced.put(v.getId(), now); return; }

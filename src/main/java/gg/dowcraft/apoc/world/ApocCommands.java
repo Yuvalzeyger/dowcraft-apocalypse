@@ -53,6 +53,16 @@ public final class ApocCommands {
                                     .then(CommandManager.literal("mine").executes(c -> say(c, Spawner.spawn(c.getSource().getPlayerOrThrow(), com.mojang.brigadier.arguments.StringArgumentType.getString(c, "id"), IntegerArgumentType.getInteger(c, "count"), true))))
                                     .then(CommandManager.literal("wild").executes(c -> say(c, Spawner.spawn(c.getSource().getPlayerOrThrow(), com.mojang.brigadier.arguments.StringArgumentType.getString(c, "id"), IntegerArgumentType.getInteger(c, "count"), false)))))));
             d.register(CommandManager.literal("launch").then(CommandManager.argument("building", IntegerArgumentType.integer()).then(CommandManager.argument("n", IntegerArgumentType.integer(0, 40)).executes(c -> { Launch.press(c.getSource().getPlayerOrThrow(), IntegerArgumentType.getInteger(c, "building"), IntegerArgumentType.getInteger(c, "n")); return 1; }))));
+            // /drive (key G): get into your nearest vehicle and drive it yourself, or get out again
+            d.register(CommandManager.literal("drive").executes(c -> {
+                ServerPlayerEntity p = c.getSource().getPlayerOrThrow();
+                if (p.getVehicle() instanceof gg.dowcraft.entity.VehicleEntity) { p.stopRiding(); p.removeStatusEffect(net.minecraft.entity.effect.StatusEffects.INVISIBILITY); return 1; }
+                gg.dowcraft.entity.VehicleEntity best = null;
+                for (gg.dowcraft.entity.VehicleEntity v : p.getServerWorld().getEntitiesByClass(gg.dowcraft.entity.VehicleEntity.class, p.getBoundingBox().expand(12), x -> x.isAlive() && !x.hasPassengers() && (p.getUuid().equals(x.owner()) || p.isCreative()))) if (best == null || v.squaredDistanceTo(p) < best.squaredDistanceTo(p)) best = v;
+                if (best == null) return say(c, "No vehicle of yours within 12 blocks.");
+                p.startRiding(best, true);
+                return say(c, "You drive the " + best.getName().getString() + ". W and S drive, A and D turn, look to aim, click to fire. G or sneak to get out.");
+            }));
             d.register(CommandManager.literal("unstick").executes(c -> { Unstick.free(c.getSource().getPlayerOrThrow(), true); return 1; }));
             d.register(CommandManager.literal("plan").executes(c -> { gg.dowcraft.apoc.plan.Plans.get().open(c.getSource().getPlayerOrThrow(), true); return 1; }));
             var talk = CommandManager.literal("talk").executes(c -> { if (talks(c.getSource().getPlayerOrThrow())) gg.dowcraft.apoc.ai.Talks.list(c.getSource().getPlayerOrThrow()); return 1; });

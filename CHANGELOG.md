@@ -3,6 +3,14 @@
 Newest first. "Tested" means an automatic test on the build machine unless it says "seen in the game".
 Most of this has had very little real play; see ROADMAP.md for what is known to be weak.
 
+## 0.29.0 (31 Dec 2026)
+- Driving: key G gets you into your nearest vehicle and out again. Tanks, trucks, bikes, walkers and titans steer by the hull: W and S drive, A and D turn (bikes fast, titans slowly), and you look and aim freely. Aircraft and skimmers still follow where you look. The camera sits behind the vehicle. Not yet tried by a player.
+- Voice lines: more of each unit's lines are used when it has none for an event, and squads now call out when they spot an enemy and when they start capturing a point.
+- Computer armies: two soldiers walk with the supply vehicle; two squads go to a field when a hostile player stands at it; with "Protect the village" one attack in three goes for the enemy's village; new rule "Enemy armies use superweapons" (last tier, 30 seconds of warning).
+- Slag deposits as in UA: no capturing; a thermo generator placed on a free deposit makes it yours, one generator per deposit.
+- Basilisk Magnus add-ons: Apocalypse Rounds triple the damage; the Location Device gives the gun its whole reach (half without it).
+- Everything in this build compiles and starts cleanly; none of it has been watched in play yet.
+
 ## 0.28.8 (31 Dec 2026)
 - Basilisk Magnus uses UA's own numbers: a shell every 6.9 seconds, 22-block blast, 10-block minimum range, 30% damage at the edge of the blast.
 - New rule "Shells and superweapons dig craters": off, a third of the blast, or the whole blast (at most 48 blocks). Bedrock, obsidian and chests stay.

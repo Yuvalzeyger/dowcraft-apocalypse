@@ -125,6 +125,34 @@ public final class Income {
         }
     }
 
+    /** A thermo generator is put down here. Null when it may stand (the deposit is then this player's side's), else why not. */
+    public static String claim(net.minecraft.server.network.ServerPlayerEntity p, BlockPos at) {
+        DowState st = gg.dowcraft.world.DowWorld.state(p.getServer());
+        int f = gg.dowcraft.world.DowWorld.playerFaction(p);
+        DowState.Point d = null;
+        for (DowState.Point q : st.points) if (q.type == 3 && Math.hypot(q.pos.getX() - at.getX(), q.pos.getZ() - at.getZ()) <= 10 && (d == null || q.pos.getSquaredDistance(at) < d.pos.getSquaredDistance(at))) d = q;
+        if (d == null) return "This generator only stands on a slag deposit: within 10 blocks of one.";
+        if (d.owner >= 0 && d.owner != f && !Teams.allied(d.owner, f)) return "This slag deposit is somebody else's. Destroy their generator first.";
+        DowState.Point at0 = d;
+        for (Census.Rec r : Census.all()) if (r.kind == Census.Kind.BUILDING && r.live != null && r.live.isAlive() && onSlag(r.ebp) && Math.hypot(r.x - at0.pos.getX(), r.z - at0.pos.getZ()) <= 14) return "A generator already stands on this deposit.";
+        d.owner = f;
+        DowState.Choice c = st.choices.get(p.getUuid());
+        if (c != null) d.ownerArmy = c.army;
+        d.attacker = -1;
+        st.markDirty();
+        return null;
+    }
+
+    /** Once a minute: a deposit whose generator is gone belongs to nobody again. */
+    public static void slagTick(DowState st) {
+        for (DowState.Point d : st.points) {
+            if (d.type != 3 || d.owner < 0 || st.choices.values().stream().noneMatch(c -> c.faction == d.owner)) continue;
+            boolean stands = false;
+            for (Census.Rec r : Census.all()) if (r.kind == Census.Kind.BUILDING && r.faction == d.owner && onSlag(r.ebp) && Math.hypot(r.x - d.pos.getX(), r.z - d.pos.getZ()) <= 14) { stands = true; break; }
+            if (!stands) { d.owner = d.ownerArmy = -1; st.markDirty(); }
+        }
+    }
+
     public static boolean slagNear(DowState st, int f, BlockPos at) {
         for (DowState.Point p : st.points) if (p.type == 3 && p.owner == f && p.pos.isWithinDistance(new BlockPos(at.getX(), p.pos.getY(), at.getZ()), 16)) return true;
         return false;

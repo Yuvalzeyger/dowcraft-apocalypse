@@ -41,7 +41,9 @@ public class ApocClient implements ClientModInitializer {
     public static final Map<java.util.UUID, int[]> cast = new java.util.concurrent.ConcurrentHashMap<>();
     public static int squads = -1, squadCap, vehicles, vehicleCap;
     public static boolean showPanel = true;
-    private static KeyBinding rulesKey, panelKey, planKey, travelKey, techKey, mapKey, armyKey, sendKey, becomeKey, wheelKey;
+    private static boolean wasDriving;
+    private static net.minecraft.client.option.Perspective before;
+    private static KeyBinding driveKey, rulesKey, panelKey, planKey, travelKey, techKey, mapKey, armyKey, sendKey, becomeKey, wheelKey;
 
     /** One of UA's pictures, any size. */
     static void picture(net.minecraft.client.gui.DrawContext d, net.minecraft.util.Identifier id, int x, int y, int size) { com.mojang.blaze3d.systems.RenderSystem.enableBlend(); d.drawTexture(id, x, y, size, size, 0, 0, 1, 1, 1, 1); com.mojang.blaze3d.systems.RenderSystem.disableBlend(); }
@@ -73,6 +75,7 @@ public class ApocClient implements ClientModInitializer {
         wheelKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.dowcraft_apocalypse.wheel", GLFW.GLFW_KEY_LEFT_ALT, "key.categories.dowcraft_apocalypse"));
         becomeKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.dowcraft_apocalypse.become", GLFW.GLFW_KEY_O, "key.categories.dowcraft_apocalypse"));
         techKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.dowcraft_apocalypse.tech", GLFW.GLFW_KEY_K, "key.categories.dowcraft_apocalypse"));
+        driveKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.dowcraft_apocalypse.drive", GLFW.GLFW_KEY_G, "key.categories.dowcraft_apocalypse"));
         travelKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.dowcraft_apocalypse.travel", GLFW.GLFW_KEY_H, "key.categories.dowcraft_apocalypse"));
         ClientPlayNetworking.registerGlobalReceiver(gg.dowcraft.apoc.plan.PlanNet.Tell.ID, (m, c) -> PlanTool.hear(m.nbt()));
         ClientPlayNetworking.registerGlobalReceiver(gg.dowcraft.apoc.net.ApocNet.Show.ID, (m, c) -> { var on = m.on() < 0 || c.client().world == null ? null : c.client().world.getEntityById(m.on()); String ev = m.event(); net.minecraft.util.math.Vec3d aim = null; int cut = ev.indexOf(gg.dowcraft.apoc.net.ApocNet.AIM); if (cut >= 0) { try { String[] q = ev.substring(cut + 1).split(","); aim = new net.minecraft.util.math.Vec3d(Double.parseDouble(q[0]), Double.parseDouble(q[1]), Double.parseDouble(q[2])); } catch (RuntimeException ignored) {} ev = ev.substring(0, cut); } UaFx.aim = aim; try { UaFx.play(ev, new net.minecraft.util.math.Vec3d(m.x(), m.y(), m.z()), on, m.scale()); } finally { UaFx.aim = null; } });
@@ -86,6 +89,10 @@ public class ApocClient implements ClientModInitializer {
             while (wheelKey.wasPressed()) if (c.currentScreen == null && c.player != null) c.setScreen(new WheelScreen(wheelKey));
             while (sendKey.wasPressed()) if (c.currentScreen == null && c.player != null) ArmyScreen.send(c);
             while (techKey.wasPressed()) if (c.currentScreen == null && c.player != null) TechScreen.open(c, null);
+            while (driveKey.wasPressed()) if (c.player != null) c.player.networkHandler.sendChatCommand("drive");
+            // behind the vehicle while you drive it, back to your own eyes when you get out
+            boolean driving = c.player != null && c.player.getVehicle() instanceof gg.dowcraft.entity.VehicleEntity;
+            if (driving != wasDriving) { wasDriving = driving; if (driving) { before = c.options.getPerspective(); c.options.setPerspective(net.minecraft.client.option.Perspective.THIRD_PERSON_BACK); } else if (before != null) c.options.setPerspective(before); }
             while (travelKey.wasPressed()) if (c.player != null) PlanTool.ask(PlanTool.order("stops"));
             while (planKey.wasPressed()) if (c.player != null) { PlanTool.off(); c.setScreen(new PlanScreen()); }
             while (rulesKey.wasPressed()) if (c.player != null) c.setScreen(new RulesScreen(null, settings.copy(), false));

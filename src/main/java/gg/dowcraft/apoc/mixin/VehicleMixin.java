@@ -95,4 +95,31 @@ public abstract class VehicleMixin implements gg.dowcraft.apoc.kit.Hold.Bay, gg.
 
     @Inject(method = "followMe", at = @At("HEAD"))
     private void apoc$ayeSir(CallbackInfo ci) { gg.dowcraft.apoc.world.Speech.answer((VehicleEntity) (Object) this, "move"); }
+
+    // ---- driving it yourself
+
+    /**
+     * Tracks, wheels and legs steer like a tank: W and S drive, A and D turn the hull at the vehicle's own turn rate (bikes fast, titans slowly),
+     * and you look and aim freely. What flies or hovers keeps following your eyes, and can slide sideways.
+     */
+    @Inject(method = "tickControlled", at = @At("HEAD"), cancellable = true, remap = true)
+    private void apoc$steer(net.minecraft.entity.player.PlayerEntity p, net.minecraft.util.math.Vec3d input, org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci) {
+        VehicleEntity v = (VehicleEntity) (Object) this;
+        if (v.row() == null || !gg.dowcraft.apoc.world.Heavy.hull(v)) return;
+        float rate = gg.dowcraft.apoc.world.Heavy.steerRate(v.row()) / 20f;
+        // backing up, the hull swings the other way, as a tank does
+        float yaw = v.getYaw() - Math.signum(p.sidewaysSpeed) * rate * (p.forwardSpeed < 0 ? -1 : 1);
+        v.setYaw(yaw);
+        v.setPitch(0);
+        v.prevYaw = v.bodyYaw = v.headYaw = yaw;
+        ci.cancel();
+    }
+
+    @Inject(method = "getControlledMovementInput", at = @At("RETURN"), cancellable = true, remap = true)
+    private void apoc$drive(net.minecraft.entity.player.PlayerEntity p, net.minecraft.util.math.Vec3d input, org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<net.minecraft.util.math.Vec3d> cir) {
+        VehicleEntity v = (VehicleEntity) (Object) this;
+        if (v.row() == null || !gg.dowcraft.apoc.world.Heavy.hull(v)) return;
+        net.minecraft.util.math.Vec3d was = cir.getReturnValue();
+        cir.setReturnValue(new net.minecraft.util.math.Vec3d(0, was.y, was.z));
+    }
 }

@@ -95,14 +95,27 @@ public final class Launch {
     private record Strike(net.minecraft.server.world.ServerWorld w, Vec3d at, Ability a, UUID by, int side, long when) {}
     private static final List<Strike> strikes = new java.util.ArrayList<>();
 
+    /** A computer army's superweapon: its race's first one. Null when the race has none. */
+    public static Ability first(String race) {
+        for (Sheets.PartRow r : Sheets.PARTS) if (r.faction().equals(race)) for (Ability a : list(r)) if (superweapon(a) && (a.aimed() || a.ground()) && a.radius() >= 6 && a.name().toLowerCase(java.util.Locale.ROOT).contains("superweapon")) return a;
+        return null;
+    }
+    public static Sheets.PartRow home(String race) {
+        for (Sheets.PartRow r : Sheets.PARTS) if (r.faction().equals(race)) for (Ability a : list(r)) if (superweapon(a) && a.name().toLowerCase(java.util.Locale.ROOT).contains("superweapon")) return r;
+        return null;
+    }
+    /** Launched by an army that is only numbers: lands after this many ticks. */
+    public static void strike(net.minecraft.server.world.ServerWorld w, Vec3d at, Ability a, int side, int ticks) { strikes.add(new Strike(w, at, a, null, side, w.getTime() + ticks)); }
+
     private static void land(Strike x) {
         double r = Math.min(Cast.blastReach(), x.a().radius());
         float mean = (x.a().least() + x.a().most()) / 2;
-        Entity from = x.w().getEntity(x.by());
+        Entity from = x.by() == null ? null : x.w().getEntity(x.by());
         x.w().spawnParticles(net.minecraft.particle.ParticleTypes.EXPLOSION_EMITTER, x.at().x, x.at().y + 2, x.at().z, (int) Math.max(6, r), r / 2.5, r / 5, r / 2.5, 0);
         x.w().spawnParticles(net.minecraft.particle.ParticleTypes.FLASH, x.at().x, x.at().y + 3, x.at().z, 6, r / 4, 2, r / 4, 0);
         x.w().playSound(null, net.minecraft.util.math.BlockPos.ofFloored(x.at()), net.minecraft.sound.SoundEvents.ENTITY_GENERIC_EXPLODE.value(), net.minecraft.sound.SoundCategory.HOSTILE, 16f, 0.4f);
         if (mean > 0 && Scale.on()) for (net.minecraft.entity.LivingEntity e : x.w().getEntitiesByClass(net.minecraft.entity.LivingEntity.class, net.minecraft.util.math.Box.of(x.at(), r * 2, r * 2, r * 2), e -> e.isAlive() && e.squaredDistanceTo(x.at()) <= r * r && !e.getUuid().equals(x.by()))) {
+            if (x.by() == null && x.a().filter().equals("enemy")) { int o = Siege.side(e); if (o >= 0 && (o == x.side() || Teams.allied(o, x.side()))) continue; }
             if (x.a().filter().equals("enemy") && from instanceof StructureEntity s && !s.isEnemy(e)) continue;
             if (e instanceof ServerPlayerEntity q && (q.isCreative() || q.isSpectator())) continue;
             float pierce = x.a().pierce().getOrDefault(Scale.armourOf(e), 100f) / 100f;

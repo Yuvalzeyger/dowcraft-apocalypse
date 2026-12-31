@@ -365,7 +365,8 @@ public final class Match {
         if (t % 20 == 18 && DowWorld.state(s).setup) Villages.tick(s.getOverworld(), DowWorld.state(s));
         if (t % 20 == 15) gg.dowcraft.apoc.tech.Stock.tick(s);
         if (t % 20 == 16) Mapped.tick(s);
-        if (t % 20 == 3) { Speech.points(w, dow); Orders.tick(w); }
+        if (t % 20 == 3) { Speech.points(w, dow); Speech.watch(w, dow); Orders.tick(w); }
+        if (t % 1200 == 611) Income.slagTick(dow);
         if (t % 5 == 1) for (ServerPlayerEntity p : s.getPlayerManager().getPlayerList()) gg.dowcraft.apoc.kit.Guns.tick(p);
         if (t % 20 == 5) { gg.dowcraft.apoc.kit.Guns.count(w); gg.dowcraft.apoc.kit.Squads.tick(s); }
         if (t % 100 == 37) Marks.tick(w.getServer());

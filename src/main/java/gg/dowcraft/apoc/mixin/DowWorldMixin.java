@@ -175,7 +175,8 @@ public abstract class DowWorldMixin {
     @Inject(method = "placeSite", at = @At("HEAD"), cancellable = true)
     private static void apoc$zone(ServerPlayerEntity p, Sheets.PartRow row, BlockPos at, float yaw, CallbackInfoReturnable<Boolean> cir) {
         String no = row == null ? null : gg.dowcraft.apoc.kit.Builders.forward(p, row.kind(), row.id(), at) && !gg.dowcraft.apoc.world.Outer.barred(p.getServerWorld(), at) ? null : gg.dowcraft.apoc.world.Zone.refuse(p, row.kind(), at);
-        if (no == null && row != null && gg.dowcraft.apoc.world.Income.onSlag(row.ebps()) && !p.isCreative() && !gg.dowcraft.apoc.world.Income.slagNear(DowWorld.state(p.getServer()), DowWorld.playerFaction(p), at)) no = "This generator has to stand on a slag deposit you hold.";
+        // as in UA: a slag deposit is not captured; the generator you put on it makes it yours, wherever it lies
+        if (row != null && gg.dowcraft.apoc.world.Income.onSlag(row.ebps()) && !p.isCreative()) no = gg.dowcraft.apoc.world.Income.claim(p, at);
         if (no == null && row != null) no = gg.dowcraft.apoc.world.Limits.building(p.getUuid(), DowWorld.playerFaction(p), row);
         if (no == null && row != null && Match.crowded(p.getServerWorld(), at, row.size())) no = "Another building stands here.";
         if (no == null) return;

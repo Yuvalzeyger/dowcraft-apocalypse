@@ -58,6 +58,8 @@ public final class Larder {
                 continue;
             }
             if (!w.isChunkLoaded(at)) continue;
+            // somebody who is no friend stands at the field: the base sends two squads
+            if (now % 200 < 100 && !wrecked.containsKey(b.pos)) for (var p : w.getPlayers()) { int pf = DowWorld.playerFaction(p); if (pf >= 0 && pf != b.faction && !p.isCreative() && !p.isSpectator() && p.squaredDistanceTo(at.toCenterPos()) < 30 * 30 && !Commander.allies(pf, b.faction)) { Commander.guard(w, st, b.faction, pf, at); break; } }
             Long since = wrecked.get(b.pos);
             if (since != null) { if (now - since > 6000) { sow(w, at); wrecked.remove(b.pos); } continue; }
             int crops = 0;

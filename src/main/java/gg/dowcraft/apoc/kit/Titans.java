@@ -54,7 +54,12 @@ public final class Titans {
             for (Scale.Arm a : Scale.all(b.row().ebps())) if (!a.melee() && a.perSecond() > 0 && a.range() >= 20 && (arm == null || a.range() > arm.range())) arm = a;
             if (arm == null) continue;
             float[] k = shell(arm.name());
-            double far = Math.max(24, Scale.reach(b.row().ebps(), 24)), least = Math.max(k[1], b.getWidth() / 2 + 6);
+            // its add-ons, bought under Research in its menu: Apocalypse Rounds = three times the damage (UA's number);
+            // the Built In Location Device = the gun's whole reach (without it the crew only finds targets at half of it: my reading, UA gives it a targeting ability)
+            float rounds = 1;
+            boolean locator = false;
+            if (b.owner() != null) { java.util.Set<String> have = gg.dowcraft.apoc.tech.Tech.of(b.owner()); for (var i : gg.dowcraft.apoc.tech.Tech.every(b.row().faction())) if (i.addon() && i.at().contains(b.row().id()) && have.contains(i.id())) { String n = i.name().toLowerCase(java.util.Locale.ROOT); if (n.contains("round")) rounds = 3; if (n.contains("locat")) locator = true; } }
+            double far = Math.max(24, Scale.reach(b.row().ebps(), 24) * (locator || b.owner() == null ? 1 : 0.5)), least = Math.max(k[1], b.getWidth() / 2 + 6);
             LivingEntity foe = null;
             for (LivingEntity e : w.getEntitiesByClass(LivingEntity.class, Box.of(b.getPos(), far * 2, 160, far * 2), e -> e.isAlive() && e != b && b.isEnemy(e) && !gg.dowcraft.apoc.world.Stealth.unseen(e.getUuid()))) {
                 double d = e.squaredDistanceTo(b);
@@ -72,7 +77,7 @@ public final class Titans {
             w.playSound(null, BlockPos.ofFloored(at), SoundEvents.ENTITY_GENERIC_EXPLODE.value(), SoundCategory.HOSTILE, 6f, 0.6f);
             for (LivingEntity e : w.getEntitiesByClass(LivingEntity.class, Box.of(at, blast * 2, blast * 2, blast * 2), e -> e.isAlive() && b.isEnemy(e) && e.squaredDistanceTo(at) <= blast * blast)) {
                 // UA: the edge of the blast still does 30%
-                float n = Scale.one(arm, e) * k[0] * (float) Math.max(0.3, 1 - 0.7 * Math.sqrt(e.squaredDistanceTo(at)) / blast);
+                float n = Scale.one(arm, e) * k[0] * rounds * (float) Math.max(0.3, 1 - 0.7 * Math.sqrt(e.squaredDistanceTo(at)) / blast);
                 if (n <= 0) continue;
                 e.timeUntilRegen = 0;
                 Scale.fixed = n;

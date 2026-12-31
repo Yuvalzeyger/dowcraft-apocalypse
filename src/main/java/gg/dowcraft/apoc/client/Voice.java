@@ -19,7 +19,7 @@ import net.minecraft.entity.Entity;
 public final class Voice {
     private static final Map<String, Optional<Sheets.VoiceRow>> rows = new HashMap<>();
     /** UA's folder names that are written in more than one way. */
-    private static final Map<String, String[]> OTHERS = Map.of("capturing", new String[] {"capture"}, "charge", new String[] {"attack"}, "loadtransport", new String[] {"move"}, "morale", new String[] {"damage"}, "deepstrike", new String[] {"unit_complete"}, "join", new String[] {"move"}, "ability", new String[] {"attack"});
+    private static final Map<String, String[]> OTHERS = Map.ofEntries(Map.entry("capturing", new String[] {"capture", "strategic_point_capture", "move"}), Map.entry("capture", new String[] {"strategic_point_capture", "move"}), Map.entry("charge", new String[] {"attack"}), Map.entry("fighting", new String[] {"charge", "attack"}), Map.entry("hurt", new String[] {"under_fire", "morale"}), Map.entry("spotting", new String[] {"attack"}), Map.entry("run", new String[] {"move"}), Map.entry("jump", new String[] {"move"}), Map.entry("loadtransport", new String[] {"move"}), Map.entry("unloadtransport", new String[] {"move"}), Map.entry("morale", new String[] {"damage"}), Map.entry("morale_restored", new String[] {"selection"}), Map.entry("deepstrike", new String[] {"unit_complete"}), Map.entry("join", new String[] {"move"}), Map.entry("detach", new String[] {"move"}), Map.entry("ability", new String[] {"attack"}));
 
     private Voice() {}
 
@@ -79,7 +79,12 @@ public final class Voice {
     public static List<String> others(Entity e, String event) {
         Sheets.VoiceRow r = row(e, null);
         String[] o = OTHERS.get(event.startsWith("ability/") ? "ability" : event);
-        if (r != null && o != null) for (String d : new String[] {r.folder(), r.fallback()}) for (String s : o) {
+        if (r == null) return List.of();
+        String ev = event.startsWith("ability/") ? "ability" : event;
+        // the race's shared folder first (spotting and under fire only live there), then the nearest thing this unit has
+        List<String> own = DowFiles.list(r.fallback() + "/" + ev);
+        if (!own.isEmpty()) return own;
+        if (o != null) for (String d : new String[] {r.folder(), r.fallback()}) for (String s : o) {
             List<String> l = DowFiles.list(d + "/" + s);
             if (!l.isEmpty()) return l;
         }

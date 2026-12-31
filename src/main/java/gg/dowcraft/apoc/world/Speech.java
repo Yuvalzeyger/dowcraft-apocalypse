@@ -19,7 +19,7 @@ public final class Speech {
 
     private Speech() {}
 
-    public static void clear() { last.clear(); holders.clear(); }
+    public static void clear() { last.clear(); holders.clear(); busy.clear(); takers.clear(); }
 
     private static UUID owner(Entity e) { return e instanceof WarriorEntity w ? w.owner() : e instanceof VehicleEntity v ? v.owner() : null; }
 
@@ -53,6 +53,25 @@ public final class Speech {
             Integer was = holders.put(p.pos.asLong(), p.owner);
             if (was == null || was == p.owner || p.owner < 0) continue;
             for (WarriorEntity m : w.getEntitiesByClass(WarriorEntity.class, new net.minecraft.util.math.Box(p.pos).expand(14), x -> x.faction() == p.owner && x.owner() != null)) { answer(m, "capturing"); break; }
+        }
+    }
+
+    private static final Map<UUID, Boolean> busy = new HashMap<>();
+    private static final Map<Long, Integer> takers = new HashMap<>();
+
+    /** Once a second: your men call out what they see ("spotting") when they find an enemy after a quiet time, and say so when they start on a point ("capture"). */
+    static void watch(ServerWorld w, gg.dowcraft.world.DowState st) {
+        for (Census.Rec r : Census.all()) {
+            if (r.owner == null || !(r.live instanceof net.minecraft.entity.mob.MobEntity m) || !m.isAlive() || m.getWorld() != w) continue;
+            boolean has = m.getTarget() != null && m.getTarget().isAlive();
+            Boolean was = busy.put(r.id, has);
+            if (has && was != null && !was) { Line l = last.get(r.owner); if (l == null || w.getTime() - l.at > 160) answer(m, "spotting"); }
+        }
+        if (busy.size() > 4000) busy.clear();
+        for (var p : st.points) {
+            Integer was = takers.put(p.pos.asLong(), p.attacker);
+            if (was == null || was == p.attacker || p.attacker < 0) continue;
+            for (WarriorEntity m : w.getEntitiesByClass(WarriorEntity.class, new net.minecraft.util.math.Box(p.pos).expand(14), x -> x.faction() == p.attacker && x.owner() != null)) { answer(m, "capture"); break; }
         }
     }
 

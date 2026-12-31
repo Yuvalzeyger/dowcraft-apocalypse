@@ -46,6 +46,15 @@ public final class Wards {
     private static void save(MinecraftServer s, NbtCompound n) { ApocState.get(s).tech.put("wards", n); ApocState.get(s).markDirty(); }
     public static int left(MinecraftServer s, int faction) { NbtCompound n = all(s); return n.contains("f" + faction) ? n.getCompound("f" + faction).getInt("n") : -1; }
 
+    /** Where this army's village stands, or null when it has none left. */
+    public static BlockPos place(MinecraftServer s, int faction) {
+        if (!on()) return null;
+        NbtCompound n = all(s);
+        if (!n.contains("f" + faction)) return null;
+        NbtCompound v = n.getCompound("f" + faction);
+        return v.getInt("n") <= 0 ? null : new BlockPos(v.getInt("x"), 64, v.getInt("z"));
+    }
+
     /** The faction whose ward this villager is, or -1. */
     public static int of(LivingEntity e) {
         if (!(e instanceof VillagerEntity) || e.getCommandTags().isEmpty()) return -1;

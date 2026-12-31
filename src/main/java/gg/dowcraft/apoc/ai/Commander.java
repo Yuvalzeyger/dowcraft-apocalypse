@@ -86,6 +86,8 @@ public final class Commander {
         double req = 200, pow = 60, raise, train, study, pool = -1;
         boolean saving;
         String raising = "", training = "", studying = "";
+        /** When its superweapon is loaded again (seconds of the commander's clock). */
+        long doomAt;
         final Set<String> tech = new java.util.LinkedHashSet<>();
         int[] d = {100, 30, 100, 60};
         Apex.Phase phase = Apex.Phase.BUILD;
@@ -322,6 +324,7 @@ public final class Commander {
         if (clock % 10 == 3) Habits.watch(w, st);
         if (clock % 60 == 20) weigh(st);
         if (clock % 60 == 40) rations(st);
+        if (clock % 30 == 17) for (Army a : armies.values()) doom(w, st, a);
         if (clock % 5 == 2) Larder.tick(w, st);
         if (clock % 60 == 30) league(st);
         if (clock % 60 == 45) share(st);
@@ -749,6 +752,9 @@ public final class Commander {
             // when a friend is already fighting there, half the odds will do
             if (free(a) < 150 || all < go[0] / bold * enemy * (call >= 0 ? 0.5 : 1)) return;
             BlockPos goal = target(w, st, a.focus);
+            // "Protect the village": one attack in three goes for the enemy's village on purpose
+            BlockPos village = gg.dowcraft.apoc.world.Wards.place(w.getServer(), a.focus);
+            if (village != null && w.random.nextInt(3) == 0 && home(st, a, village) != null && Math.hypot(village.getX() - home(st, a, village).getX(), village.getZ() - home(st, a, village).getZ()) < 900) goal = village;
             int p = goal == null ? pointOf(st, a, a.focus) : -1;
             if (p >= 0) goal = st.points.get(p).pos;
             if (goal == null) return;
@@ -1124,6 +1130,38 @@ public final class Commander {
     /** Does this army have a living squad that may capture in UA? */
     public static boolean capturers(int f) { Army a = armies.get(f); return a != null && a.teams.stream().anyMatch(t -> t.alive > 0 && captures(t)); }
 
+    /** Somebody is at this army's field (or anything else worth guarding): two squads go there, once. */
+    public static void guard(ServerWorld w, DowState st, int f, int enemy, BlockPos at) {
+        Army a = armies.get(f);
+        if (a == null) return;
+        for (Mission m : a.missions) if (m.kind == Kind.DEFEND && m.goal != null && m.goal.isWithinDistance(at, 48)) return;
+        send(w, st, a, Kind.DEFEND, enemy, -1, at, 2);
+    }
+
+    /** Rule AI_SUPERWEAPONS: on its last tier an army buys its race's superweapon building (once), and from then on fires whenever it is loaded and paid for. */
+    private static void doom(ServerWorld w, DowState st, Army a) {
+        if (!Match.settings().on(WorldOption.AI_SUPERWEAPONS) || a.tier < 6 || a.focus < 0) return;
+        gg.dowcraft.apoc.files.Ability sw = gg.dowcraft.apoc.world.Launch.first(race(a));
+        Sheets.PartRow at = gg.dowcraft.apoc.world.Launch.home(race(a));
+        if (sw == null || at == null) return;
+        if (a.built.getOrDefault(at.id(), 0) < 1) {
+            double[] c = gg.dowcraft.apoc.tech.Stock.cost(at.ebps(), 1, a.f);
+            if (pay(a, c[0], c[1])) { a.built.merge(at.id(), 1, Integer::sum); a.doomAt = clock + (long) gg.dowcraft.apoc.world.Launch.recharge(sw); }
+            return;
+        }
+        if (clock < a.doomAt) return;
+        BlockPos goal = target(w, st, a.focus);
+        if (goal == null) return;
+        double[] k = sw.cost();
+        if (!pay(a, k[0], k[1])) return;
+        a.doomAt = clock + (long) gg.dowcraft.apoc.world.Launch.recharge(sw);
+        BlockPos spot = DowWorld.surface(w, goal.getX(), goal.getZ());
+        String what = sw.name().replaceFirst("^Superweapon: ", "");
+        for (PlayerEntity q : w.getPlayers()) if (q.getBlockPos().isWithinDistance(spot, 200)) q.sendMessage(net.minecraft.text.Text.literal(DowWorld.armyLabel(a.f, a.look) + " has launched: " + what + ". It lands at " + spot.getX() + ", " + spot.getZ() + " in 30 seconds. Get away from there!").formatted(net.minecraft.util.Formatting.RED), false);
+        gg.dowcraft.apoc.world.Hud.cue(w.getServer(), "Superweapon launched", DowWorld.armyLabel(a.f, a.look) + ": " + what, "warning");
+        gg.dowcraft.apoc.world.Launch.strike(w, spot.toCenterPos(), sw, a.f, 600);
+    }
+
     static Mission send(ServerWorld w, DowState st, Army a, Kind k, int enemy, int point, BlockPos goal, int squads) { return send(w, st, a, k, enemy, point, goal, squads, k == Kind.CAPTURE); }
 
     static Mission send(ServerWorld w, DowState st, Army a, Kind k, int enemy, int point, BlockPos goal, int squads, boolean cheap) {
@@ -1370,6 +1408,11 @@ public final class Commander {
         if (!seen(w, m.x, m.z, 130) || !w.shouldTickEntity(BlockPos.ofFloored(m.x, 64, m.z))) { vanish(w, m); return; }
         double d = Math.hypot(m.goal.getX() - m.x, m.goal.getZ() - m.z);
         if (m.real && clock % 2 == 0) Tricks.bridge(w, m);
+        // two of them walk with the food
+        if (m.supply != null && !m.back && w.getEntity(m.supply) instanceof VehicleEntity wagon && wagon.isAlive()) {
+            int guards = 0;
+            for (UUID u : m.bodies) { if (guards >= 2) break; if (w.getEntity(u) instanceof WarriorEntity s && s.isAlive()) { guards++; if (s.getTarget() == null && s.squaredDistanceTo(wagon) > 36) { s.setObjective(wagon.getBlockPos()); s.setHome(wagon.getBlockPos()); } } }
+        }
         // their food is gone: they turn back, and the army is the poorer for it
         if (m.supply != null && !m.back) {
             Entity wagon = w.getEntity(m.supply);
