@@ -103,6 +103,10 @@ final class Check {
             }
             log("gear: commanders {} without any {} with pieces no Honour reaches {}", n, none, bad);
         }
+        if (t == 55) {
+            for (Sheets.VehicleRow r : Sheets.VEHICLES) if (r.id().equals("space_marines.sm_warhound_titan")) { var v = gg.dowcraft.DowCraft.VEHICLE.create(w); v.refreshPositionAndAngles(c.hq.getX() - 20, c.hq.getY() + 1, c.hq.getZ() + 20, 0, 0); v.setup(r.index(), 0, gg.dowcraft.entity.VehicleEntity.AUTO, p.getUuid()); w.spawnEntity(v); for (int i = 0; i < 5; i++) log("arm {}: {}", i, gg.dowcraft.apoc.kit.Titans.upgrade(p, v)); log("arm steps {} price1 {} price2 {}", Scale.steps(r.ebps()), java.util.Arrays.toString(Scale.upgradePrice(r.ebps(), 1)), java.util.Arrays.toString(Scale.upgradePrice(r.ebps(), 2))); }
+            for (Sheets.PartRow r : Sheets.PARTS) if (r.id().equals("guard.guard_nuclear_facility")) { var b = gg.dowcraft.world.DowWorld.spawnStructure(w, c.faction, c.army, r.id(), gg.dowcraft.world.DowWorld.surface(w, c.hq.getX() + 30, c.hq.getZ() - 30), 0, 1, p.getUuid(), -1); log("map launch far: {} | forced chunks {}", Launch.pressAt(p, b.getId(), 0, c.hq.getX() + 600, c.hq.getZ() + 600), w.getForcedChunks().size()); }
+        }
         // ---- every superweapon fired for real at fresh targets
         if (t == 60) { supers.clear(); for (Sheets.PartRow r : Sheets.PARTS) for (Ability a : Launch.list(r)) if (Launch.superweapon(a) && (a.aimed() || a.ground()) && supers.stream().noneMatch(x -> x.id().equals(a.id()))) supers.add(a); gg.dowcraft.apoc.world.Match.settings().set(gg.dowcraft.apoc.rules.WorldOption.BLAST_BLOCKS, 0); spot = gg.dowcraft.world.DowWorld.surface(w, c.hq.getX() - 70, c.hq.getZ() - 70); p.teleport(w, spot.getX() + 0.5, spot.getY() + 30, spot.getZ() + 0.5, 0, 90); p.getAbilities().flying = true; p.sendAbilitiesUpdate(); }
         if (t >= 70 && (t - 70) % 50 == 0 && (t - 70) / 50 < supers.size()) { int k = (t - 70) / 50; spot = gg.dowcraft.world.DowWorld.surface(w, c.hq.getX() - 70 - k * 170, c.hq.getZ() - 70); p.teleport(w, spot.getX() + 0.5, spot.getY() + 30, spot.getZ() + 0.5, 0, 90); }

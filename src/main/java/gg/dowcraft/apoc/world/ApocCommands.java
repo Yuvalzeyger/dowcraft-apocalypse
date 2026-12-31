@@ -52,7 +52,15 @@ public final class ApocCommands {
                                     .executes(c -> say(c, Spawner.spawn(c.getSource().getPlayerOrThrow(), com.mojang.brigadier.arguments.StringArgumentType.getString(c, "id"), IntegerArgumentType.getInteger(c, "count"), true)))
                                     .then(CommandManager.literal("mine").executes(c -> say(c, Spawner.spawn(c.getSource().getPlayerOrThrow(), com.mojang.brigadier.arguments.StringArgumentType.getString(c, "id"), IntegerArgumentType.getInteger(c, "count"), true))))
                                     .then(CommandManager.literal("wild").executes(c -> say(c, Spawner.spawn(c.getSource().getPlayerOrThrow(), com.mojang.brigadier.arguments.StringArgumentType.getString(c, "id"), IntegerArgumentType.getInteger(c, "count"), false)))))));
-            d.register(CommandManager.literal("launch").then(CommandManager.argument("building", IntegerArgumentType.integer()).then(CommandManager.argument("n", IntegerArgumentType.integer(0, 40)).executes(c -> { Launch.press(c.getSource().getPlayerOrThrow(), IntegerArgumentType.getInteger(c, "building"), IntegerArgumentType.getInteger(c, "n")); return 1; }))));
+            d.register(CommandManager.literal("launch").then(CommandManager.argument("building", IntegerArgumentType.integer()).then(CommandManager.argument("n", IntegerArgumentType.integer(0, 40)).executes(c -> { Launch.press(c.getSource().getPlayerOrThrow(), IntegerArgumentType.getInteger(c, "building"), IntegerArgumentType.getInteger(c, "n")); return 1; })
+                    .then(CommandManager.argument("x", IntegerArgumentType.integer()).then(CommandManager.argument("z", IntegerArgumentType.integer()).executes(c -> { Launch.pressAt(c.getSource().getPlayerOrThrow(), IntegerArgumentType.getInteger(c, "building"), IntegerArgumentType.getInteger(c, "n"), IntegerArgumentType.getInteger(c, "x"), IntegerArgumentType.getInteger(c, "z")); return 1; }))))));
+            // /arm: the next weapon upgrade for the titan or relic vehicle you drive or stand by
+            d.register(CommandManager.literal("arm").executes(c -> {
+                ServerPlayerEntity p = c.getSource().getPlayerOrThrow();
+                gg.dowcraft.entity.VehicleEntity best = p.getVehicle() instanceof gg.dowcraft.entity.VehicleEntity r ? r : null;
+                if (best == null) for (gg.dowcraft.entity.VehicleEntity v : p.getServerWorld().getEntitiesByClass(gg.dowcraft.entity.VehicleEntity.class, p.getBoundingBox().expand(16), x -> x.isAlive() && (p.getUuid().equals(x.owner()) || p.isCreative()))) if (best == null || v.squaredDistanceTo(p) < best.squaredDistanceTo(p)) best = v;
+                return say(c, best == null ? "No vehicle of yours within 16 blocks." : gg.dowcraft.apoc.kit.Titans.upgrade(p, best));
+            }));
             // /drive (key G): get into your nearest vehicle and drive it yourself, or get out again
             d.register(CommandManager.literal("drive").executes(c -> {
                 ServerPlayerEntity p = c.getSource().getPlayerOrThrow();

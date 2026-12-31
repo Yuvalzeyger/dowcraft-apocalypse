@@ -80,7 +80,14 @@ public final class WarMap extends Screen {
         addDrawableChild(ButtonWidget.builder(Text.literal("Close"), b -> close()).dimensions(width - 60, height - 24, 54, 18).build());
     }
 
-    private static void none() { squad = power = -1; dropping = false; strike.clear(); place = -1; }
+    private static void none() { squad = power = -1; dropping = false; strike.clear(); place = -1; launchAt = -1; }
+
+    /** A superweapon waiting for its target: the building, which of its abilities, and its name. */
+    private static int launchAt = -1, launchN;
+    private static String launchName = "";
+
+    /** From a superweapon building's menu: the next click on the map is where it lands. */
+    public static void launch(MinecraftClient c, int building, int n, String name) { open(c); c.setScreen(new WarMap()); launchAt = building; launchN = n; launchName = name; zoom = Math.max(zoom, 3); }
 
     /** The building you put down with the command link, by its place in your inventory. */
     private static int place = -1;
@@ -159,7 +166,7 @@ public final class WarMap extends Screen {
     public void render(DrawContext d, int mx, int my, float t) {
         super.render(d, mx, my, t);
         d.drawCenteredTextWithShadow(textRenderer, title, width / 2, 8, 0xFFAA00);
-        String s = place >= 0 ? "Click where the " + what + " goes. Right-click to stop." : !strike.isEmpty() ? "Click where they come down." : power >= 0 || dropping ? "Click where. " + (limit == 1 ? "It has to be charted land." : limit == 2 ? "At most 300 blocks from your buildings." : "") : squad >= 0 ? "Right-click where the squad should go." : "Click a blue squad to choose it. Drag to move, scroll to zoom. Your troops chart the land they walk through.";
+        String s = launchAt >= 0 ? "Click where the " + launchName + " lands. Drag to move the map, scroll to zoom. Right-click to call it off." : place >= 0 ? "Click where the " + what + " goes. Right-click to stop." : !strike.isEmpty() ? "Click where they come down." : power >= 0 || dropping ? "Click where. " + (limit == 1 ? "It has to be charted land." : limit == 2 ? "At most 300 blocks from your buildings." : "") : squad >= 0 ? "Right-click where the squad should go." : "Click a blue squad to choose it. Drag to move, scroll to zoom. Your troops chart the land they walk through.";
         d.drawCenteredTextWithShadow(textRenderer, s, width / 2, 20, 0xE0E0E0);
         NbtCompound o = squadAt(mx, my);
         if (o != null) d.drawTooltip(textRenderer, Text.literal(o.getString("n")), mx, my);
@@ -204,6 +211,13 @@ public final class WarMap extends Screen {
     @Override
     public boolean mouseReleased(double mx, double my, int b) {
         if (super.mouseReleased(mx, my, b) || b != 0 || moved) return true;
+        if (launchAt >= 0) {
+            int x = (int) Math.round(cx + (mx - width / 2.0) * zoom), z = (int) Math.round(cz + (my - height / 2.0) * zoom);
+            if (client != null && client.player != null) client.player.networkHandler.sendChatCommand("launch " + launchAt + " " + launchN + " " + x + " " + z);
+            none();
+            close();
+            return true;
+        }
         if (power >= 0) { go("power", power, mx, my); none(); clearAndInit(); return true; }
         if (place >= 0) {
             NbtCompound o = PlanTool.order("link_place");

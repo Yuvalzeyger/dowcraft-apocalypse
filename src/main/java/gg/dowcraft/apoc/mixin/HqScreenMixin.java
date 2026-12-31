@@ -193,8 +193,8 @@ public abstract class HqScreenMixin {
         for (int i = 0; i < l.size() && i < 8; i++) {
             int n = i;
             gg.dowcraft.apoc.files.Ability a = l.get(i);
-            String help = String.join(" ", a.help()) + (a.aimed() || a.ground() ? " Then look at the target and sneak to fire." : "");
-            ((ScreenAccess) s).apoc$add(net.minecraft.client.gui.widget.ButtonWidget.builder(net.minecraft.text.Text.literal((a.name().isBlank() ? a.id() : a.name()).replaceFirst("^(The Apocalypse )?Superweapon: ", "")), b -> { var c = net.minecraft.client.MinecraftClient.getInstance(); if (c.player != null) c.player.networkHandler.sendChatCommand("launch " + info.entity() + " " + n); s.close(); })
+            String help = String.join(" ", a.help()) + (a.aimed() || a.ground() ? " The war map opens: click where it lands." : "");
+            ((ScreenAccess) s).apoc$add(net.minecraft.client.gui.widget.ButtonWidget.builder(net.minecraft.text.Text.literal((a.name().isBlank() ? a.id() : a.name()).replaceFirst("^(The Apocalypse )?Superweapon: ", "")), b -> { var c = net.minecraft.client.MinecraftClient.getInstance(); if (c.player == null) return; if (a.aimed() || a.ground()) gg.dowcraft.apoc.client.WarMap.launch(c, info.entity(), n, (a.name().isBlank() ? a.id() : a.name()).replaceFirst("^(The Apocalypse )?Superweapon: ", "")); else { c.player.networkHandler.sendChatCommand("launch " + info.entity() + " " + n); s.close(); } })
                     .dimensions(s.width - 206, 110 + i * 22, 200, 20).tooltip(net.minecraft.client.gui.tooltip.Tooltip.of(net.minecraft.text.Text.literal(help))).build());
         }
     }

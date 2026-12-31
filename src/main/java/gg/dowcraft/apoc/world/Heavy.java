@@ -174,19 +174,18 @@ public final class Heavy {
 
     private static final Map<UUID, Vec3d> trod = new HashMap<>();
 
-    /** Rule STOMP_KILLS: foot soldiers under a walking giant are hurt badly or die. Only while it moves; never giants on foot, vehicles or buildings. */
+    /** Rule STOMP_KILLS: foot soldiers under a walking giant take 55 damage, friends too. Only while it moves; never giants on foot, vehicles or buildings. */
     private static void stomp(ServerWorld w, VehicleEntity v) {
         int mode = (int) Match.settings().get(WorldOption.STOMP_KILLS);
         Vec3d now = v.getPos(), was = trod.put(v.getUuid(), now);
         if (mode <= 0 || was == null || was.squaredDistanceTo(now) < 0.02) return;
         float[] box = Sizes.box(v.row().ebps());
         double wide = Math.min(9, Math.max(v.getWidth(), box == null ? 0 : box[0]) / 2 + 0.8);
-        boolean friends = Match.settings().on(WorldOption.STOMP_FRIENDS);
         for (net.minecraft.entity.LivingEntity e : w.getEntitiesByClass(net.minecraft.entity.LivingEntity.class, new net.minecraft.util.math.Box(now.x - wide, now.y - 1, now.z - wide, now.x + wide, now.y + 3, now.z + wide), e -> e.isAlive() && e != v)) {
             if (e instanceof VehicleEntity || e instanceof gg.dowcraft.entity.StructureEntity || e.getHeight() > 3.2f || v.hasPassenger(e)) continue;
             if (e instanceof net.minecraft.server.network.ServerPlayerEntity p && (p.isCreative() || p.isSpectator())) continue;
-            if (!friends && !v.isEnemy(e)) continue;
-            float n = mode == 2 ? e.getMaxHealth() * 50 : e.getMaxHealth() * 0.45f;
+            // 55 points to whoever is under the foot, friend or foe (Yuval, 31 Dec)
+            float n = 55;
             e.timeUntilRegen = 0;
             Scale.fixed = n;
             try { e.damage(w.getDamageSources().mobAttack(v), n); } finally { Scale.fixed = -1; }

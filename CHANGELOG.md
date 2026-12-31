@@ -3,6 +3,12 @@
 Newest first. "Tested" means an automatic test on the build machine unless it says "seen in the game".
 Most of this has had very little real play; see ROADMAP.md for what is known to be weak.
 
+## 0.31.0 (31 Dec 2026)
+- Superweapons are aimed on the war map: press the superweapon's button and the map opens; click where it lands, anywhere in the world. The land at the target is loaded for the strike.
+- Titan weapon upgrades: `/arm` while you drive a titan or relic vehicle (or stand next to it) buys its next set of weapons at UA's prices. A Warhound goes from mega bolters to turbo lasers to plasma blastguns.
+- Titan stomp is now a plain 55 damage to every foot soldier under a walking titan, its own side included (one switch).
+- Shells throw foot soldiers back.
+
 ## 0.30.0 (31 Dec 2026)
 - New rule group "Destruction" with a slider for each kind of block damage (0 switches it off): grenades, cannons and artillery, titan weapons, superweapons and strikes, titan feet.
 - Every gun of a titan now knocks blocks out where it lands.

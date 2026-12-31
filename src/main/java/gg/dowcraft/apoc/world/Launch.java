@@ -78,6 +78,30 @@ public final class Launch {
         return say(p, a.name() + " is armed. Look at the target and sneak to fire, within one minute. It reaches " + REACH + " blocks.", Formatting.GOLD);
     }
 
+    /** Land that is kept awake for a strike far from every player, and until when. */
+    private static final Map<Long, Long> awake = new HashMap<>();
+
+    /** The target was picked on the war map: anywhere in this world. The land there is woken up for the strike. */
+    public static String pressAt(ServerPlayerEntity p, int entity, int n, int x, int z) {
+        Entity e = p.getServerWorld().getEntityById(entity);
+        if (!(e instanceof StructureEntity s) || !s.isAlive() || !p.getUuid().equals(s.owner()) && !p.isCreative()) return say(p, "That is not a building of yours.", Formatting.YELLOW);
+        if (!s.built()) return say(p, "It is not finished yet.", Formatting.YELLOW);
+        List<Ability> l = list(s.row());
+        if (n < 0 || n >= l.size()) return say(p, "This building has no such ability.", Formatting.YELLOW);
+        Ability a = l.get(n);
+        String no = p.isCreative() ? null : Cast.waits(a, gg.dowcraft.apoc.tech.Tech.of(p.getUuid()));
+        if (no != null) return say(p, a.name() + ": " + no, Formatting.YELLOW);
+        Double left = cool.get(s.getUuid() + "|" + a.id());
+        if (left != null && left > 0) return say(p, a.name() + " is loading: " + clock(left) + " left.", Formatting.YELLOW);
+        net.minecraft.server.world.ServerWorld w = p.getServerWorld();
+        int cr = (int) Math.ceil(Math.min(64, a.radius()) / 16) + 1;
+        long until = w.getTime() + (long) (Math.max(3, a.delay()) * 20) + 400;
+        for (int cx = (x >> 4) - cr; cx <= (x >> 4) + cr; cx++) for (int cz = (z >> 4) - cr; cz <= (z >> 4) + cr; cz++) { long k = net.minecraft.util.math.ChunkPos.toLong(cx, cz); if (!awake.containsKey(k) && !w.getForcedChunks().contains(k)) { w.setChunkForced(cx, cz, true); awake.put(k, until); } else if (awake.containsKey(k)) awake.put(k, Math.max(awake.get(k), until)); }
+        armed.remove(p.getUuid());
+        int y = w.getChunk(x >> 4, z >> 4).sampleHeightmap(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x & 15, z & 15) + 1;
+        return fire(p, s, a, new Vec3d(x + 0.5, y, z + 0.5));
+    }
+
     private static String fire(ServerPlayerEntity p, StructureEntity s, Ability a, Vec3d spot) {
         DowState.Choice c = DowWorld.state(p.getServer()).choices.get(p.getUuid());
         double[] k = a.cost();
@@ -139,6 +163,7 @@ public final class Launch {
             return e.getValue() <= 0;
         });
         if (!strikes.isEmpty()) for (Strike x : new java.util.ArrayList<>(strikes)) if (x.w().getTime() >= x.when()) { strikes.remove(x); land(x); }
+        if (!awake.isEmpty()) awake.entrySet().removeIf(e -> { if (now < e.getValue()) return false; server.getOverworld().setChunkForced(net.minecraft.util.math.ChunkPos.getPackedX(e.getKey()), net.minecraft.util.math.ChunkPos.getPackedZ(e.getKey()), false); return true; });
         if (armed.isEmpty()) return;
         for (var it = armed.entrySet().iterator(); it.hasNext(); ) {
             var en = it.next();

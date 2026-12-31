@@ -92,8 +92,9 @@ public final class Titans {
         if (!Match.settings().on(WorldOption.TITAN_GUNS)) return;
         for (Census.Rec r : new ArrayList<>(Census.all())) {
             if (!(r.live instanceof VehicleEntity v) || !v.isAlive() || v.row() == null || !(v.getWorld() instanceof ServerWorld w) || !Heavy.superheavy(v.row().ebps())) continue;
-            List<Scale.Arm> arms = Scale.all(v.row().ebps());
-            if (arms.size() < 2) continue;
+            int step = step(v);
+            List<Scale.Arm> arms = Scale.armsAt(v.row().ebps(), step), plain = Scale.all(v.row().ebps());
+            if (arms.size() < 2 && step == 0) continue;
             List<LivingEntity> foes = w.getEntitiesByClass(LivingEntity.class, Box.of(v.getPos(), 128, 60, 128), e -> e.isAlive() && e != v && v.isEnemy(e));
             if (foes.isEmpty()) continue;
             foes.sort(Comparator.comparingDouble(e -> e.squaredDistanceTo(v)));
@@ -106,14 +107,15 @@ public final class Titans {
                     for (LivingEntity e : foes) if (!(e instanceof StructureEntity) && e.squaredDistanceTo(v) < Math.pow(v.getWidth() / 2 + 3, 2)) { hit(w, v, e, arm); e.takeKnockback(1.2, v.getX() - e.getX(), v.getZ() - e.getZ()); }
                     continue;
                 }
-                // the first gun is the one the vehicle fires itself
-                if (first) { first = false; continue; }
+                // the first gun is the one the vehicle fires itself; once upgraded, what the better gun does on top is added here
+                float share = 1;
+                if (first) { first = false; if (step == 0 || plain.isEmpty() || arm.perSecond() <= plain.get(0).perSecond()) continue; share = 1 - plain.get(0).perSecond() / arm.perSecond(); }
                 if (fired >= 4) break;
                 double far = Math.min(60, Math.max(20, arm.range() * 0.85));
                 LivingEntity foe = null;
                 for (int i = 0; i < foes.size() && foe == null; i++) { LivingEntity e = foes.get((next + i) % foes.size()); if (e.squaredDistanceTo(v) < far * far) { foe = e; next = (next + i + 1) % foes.size(); } }
                 if (foe == null) continue;
-                hit(w, v, foe, arm);
+                hit(w, v, foe, arm, share);
                 // every gun of a titan knocks blocks out where it lands (slider DESTROY_TITAN)
                 gg.dowcraft.apoc.world.Siege.impact(w, foe.getPos().add(0, 0.5, 0), new gg.dowcraft.apoc.world.Siege.Gun(Math.min(900, 40 + arm.perSecond() * 0.4f), Math.max(1.5f, Math.min(6, arm.blast()))), v.faction(), Match.settings().get(WorldOption.DESTROY_TITAN));
                 Vec3d a = v.getPos().add(0, v.getHeight() * 0.7, 0), b = foe.getPos().add(0, foe.getHeight() * 0.6, 0), d = b.subtract(a).normalize();
@@ -124,8 +126,32 @@ public final class Titans {
         }
     }
 
-    private static void hit(ServerWorld w, VehicleEntity v, LivingEntity foe, Scale.Arm arm) {
-        float n = Scale.one(arm, foe);
+    /** How many times this vehicle's weapons were upgraded (kept on the vehicle itself). */
+    public static int step(VehicleEntity v) { for (String t : v.getCommandTags()) if (t.startsWith("apoc_guns_")) try { return Integer.parseInt(t.substring(10)); } catch (NumberFormatException e) { return 0; } return 0; }
+
+    /** The next weapon upgrade of a titan or relic vehicle, at UA's price. */
+    public static String upgrade(net.minecraft.server.network.ServerPlayerEntity p, VehicleEntity v) {
+        if (v.row() == null || !Heavy.superheavy(v.row().ebps())) return "Only titans and relic vehicles have weapon upgrades so far.";
+        int now = step(v), most = Scale.steps(v.row().ebps());
+        if (now >= most) return most == 0 ? "It has no weapon upgrades in UA." : "It carries its best weapons already.";
+        double[] c = Scale.upgradePrice(v.row().ebps(), now + 1);
+        gg.dowcraft.world.DowState st = gg.dowcraft.world.DowWorld.state(p.getServer());
+        gg.dowcraft.world.DowState.Choice ch = st.choices.get(p.getUuid());
+        if (!p.isCreative()) {
+            if (ch == null || ch.bankReq < c[0] || ch.bankPow < c[1]) return "The next weapons cost " + (int) c[0] + " Requisition and " + (int) c[1] + " Power.";
+            ch.bankReq -= (int) c[0]; ch.bankPow -= (int) c[1]; st.markDirty();
+        }
+        v.getCommandTags().removeIf(t -> t.startsWith("apoc_guns_"));
+        v.addCommandTag("apoc_guns_" + (now + 1));
+        StringBuilder b = new StringBuilder();
+        for (Scale.Arm a : Scale.armsAt(v.row().ebps(), now + 1)) b.append(a.name().replace('_', ' ')).append(", ");
+        return "Upgrade " + (now + 1) + " of " + most + ". It now carries: " + b.substring(0, Math.max(0, b.length() - 2)) + ".";
+    }
+
+    private static void hit(ServerWorld w, VehicleEntity v, LivingEntity foe, Scale.Arm arm) { hit(w, v, foe, arm, 1); }
+
+    private static void hit(ServerWorld w, VehicleEntity v, LivingEntity foe, Scale.Arm arm, float share) {
+        float n = Scale.one(arm, foe) * share;
         if (n <= 0) return;
         foe.timeUntilRegen = 0;
         Scale.fixed = n;

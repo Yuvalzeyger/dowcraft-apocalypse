@@ -279,6 +279,47 @@ public final class Scale {
     /** Every weapon UA gives this unit, in the file's order. */
     public static List<Arm> all(String ebps) { return arms(ebps); }
 
+    private static final Map<String, List<List<String>>> racks = new HashMap<>();
+
+    /** Every weapon each hardpoint of a vehicle can carry, in UA's order: the first is what it starts with, the rest are its upgrades. */
+    private static synchronized List<List<String>> rack(String ebps) {
+        return racks.computeIfAbsent(ebps, k -> {
+            List<List<String>> l = new ArrayList<>();
+            byte[] b = UaFiles.read(k);
+            if (b == null) return l;
+            Rgd r = Rgd.parse(b);
+            for (int h = 1; h <= 12; h++) {
+                List<String> one = new ArrayList<>();
+                for (int n = 1; n <= 8; n++) { String w = r.str("combat_ext", "hardpoints", String.format("hardpoint_%02d", h), "weapon_table", String.format("weapon_%02d", n), "weapon"); if (w != null && !w.isBlank()) one.add(w); }
+                if (!one.isEmpty()) l.add(one);
+            }
+            return l;
+        });
+    }
+
+    /** How many times its weapons can be upgraded. */
+    public static int steps(String ebps) { int n = 0; for (List<String> h : rack(ebps)) n = Math.max(n, h.size() - 1); return n; }
+
+    /** Its guns after this many upgrades: every hardpoint carries its next weapon, or keeps its last. Empty mounts stay out. */
+    public static List<Arm> armsAt(String ebps, int step) {
+        if (step <= 0) return arms(ebps);
+        List<Arm> l = new ArrayList<>();
+        for (List<String> h : rack(ebps)) { Arm a = arm(h.get(Math.min(step, h.size() - 1))); if (a.perSecond > 0) l.add(a); }
+        return l;
+    }
+
+    /** What the upgrade to this step costs in UA: the prices of the weapons that are new at it. {Requisition, Power}. */
+    public static double[] upgradePrice(String ebps, int step) {
+        double[] c = new double[2];
+        for (List<String> h : rack(ebps)) if (step < h.size()) {
+            byte[] b = UaFiles.read("attrib/weapon/" + Blueprints.base(h.get(step)) + ".rgd");
+            if (b == null) continue;
+            Rgd r = Rgd.parse(b);
+            c[0] += r.num(0, "cost", "cost", "requisition"); c[1] += r.num(0, "cost", "cost", "power");
+        }
+        return c;
+    }
+
     /** How far a vehicle's guns reach in blocks. Artillery outranges everything, but stays inside loaded land. */
     public static float reach(String ebps, float mods) {
         if (!on()) return mods;
@@ -304,6 +345,8 @@ public final class Scale {
             if (f >= 0 && side >= 0 && (f == side || Teams.allied(f, side)) && !Match.settings().on(WorldOption.FRIENDLY_FIRE)) continue;
             double d = Math.sqrt(x.squaredDistanceTo(at));
             if (d > r) continue;
+            // a shell throws men off their feet, as UA's explosions do; machines and buildings stand
+            if (!(x instanceof VehicleEntity) && !(x instanceof gg.dowcraft.entity.StructureEntity) && x.getHeight() < 3.2f && !(x instanceof ServerPlayerEntity q && q.isCreative())) { double push = (0.35 + r * 0.07) * (1 - d / r * 0.6); x.takeKnockback(push, at.x - x.getX(), at.z - x.getZ()); x.addVelocity(0, Math.min(0.5, push * 0.5), 0); x.velocityModified = true; }
             near = (float) (1 - 0.7 * d / r);
             try {
                 x.timeUntilRegen = 0;
