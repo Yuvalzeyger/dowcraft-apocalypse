@@ -156,6 +156,8 @@ public final class Match {
         gg.dowcraft.apoc.kit.Delivery.clear();
         Hud.clear();
         Morale.clear();
+        Nerve.clear();
+        Shields.clear();
         Siege.reset();
         Heat.reset();
         Outer.clear();
@@ -323,6 +325,8 @@ public final class Match {
             Census.refresh();
             gg.dowcraft.apoc.kit.Buffs.tick(w.getTime());
             Morale.tick(w.getTime());
+            Nerve.tick(s);
+            Shields.tick(w);
             effects(w);
             mines(w);
             Outer.tick(s, dow, set, t);
@@ -573,7 +577,7 @@ public final class Match {
                 n *= (float) gg.dowcraft.apoc.kit.Buffs.pace(a.id);
                 if (by instanceof WarriorEntity w && Morale.broken(w)) n *= ranged ? 0.2f : 0.5f;
                 if (by instanceof WarriorEntity w) n = gg.dowcraft.apoc.kit.Arms.hit(w, victim, n, ranged);
-            } else if (by instanceof ServerPlayerEntity p) { from = DowWorld.playerFaction(p); n *= gg.dowcraft.apoc.kit.Traits.strength(p, from, ranged) * (float) Trees.of(p, Trees.Effect.DAMAGE); }
+            } else if (by instanceof ServerPlayerEntity p) { from = DowWorld.playerFaction(p); n *= gg.dowcraft.apoc.kit.Traits.strength(p, from, ranged) * (float) Trees.of(p, Trees.Effect.DAMAGE); if (Nerve.broken(p.getUuid())) n *= ranged ? 0.5f : 0.7f; }
         }
         if (victim instanceof ServerPlayerEntity) n *= (float) gg.dowcraft.apoc.kit.Buffs.ward(victim, ranged);
         Census.Rec v = Census.get(victim.getUuid());
@@ -588,6 +592,7 @@ public final class Match {
             if (scar != null) scar.hurt(victim, from);
             if (victim instanceof WarriorEntity w) Morale.hit(w, n, src.isIn(net.minecraft.registry.tag.DamageTypeTags.IS_FIRE));
         }
+        if (victim instanceof ServerPlayerEntity hurt) Nerve.hit(hurt, n, src.isIn(net.minecraft.registry.tag.DamageTypeTags.IS_FIRE));
         int to = v != null ? v.faction : victim instanceof ServerPlayerEntity p ? DowWorld.playerFaction(p) : -1;
         MatchSettings m = settings();
         if (from >= 0) n *= (float) m.get(mine(from) ? WorldOption.MY_HIT : WorldOption.FOE_HIT);
@@ -597,7 +602,7 @@ public final class Match {
             double share = gg.dowcraft.apoc.kit.Buffs.add(victim.getUuid(), ranged ? "retaliation_ranged_modifier" : "retaliation_modifier") / 100;
             if (share > 0 && n > 0) { striking = true; try { back.damage(victim.getDamageSources().thorns(victim), (float) (n * Math.min(1, share))); } finally { striking = false; } }
         }
-        return gg.dowcraft.apoc.kit.Buffs.keep(victim, n);
+        return gg.dowcraft.apoc.kit.Buffs.keep(victim, Shields.take(victim, n));
     }
     private static boolean striking;
 

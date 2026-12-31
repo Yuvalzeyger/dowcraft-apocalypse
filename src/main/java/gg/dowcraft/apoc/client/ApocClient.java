@@ -44,6 +44,8 @@ public class ApocClient implements ClientModInitializer {
     private static boolean wasDriving, wasUsing;
     /** The main gun of the vehicle you drive: ticks until it is loaded, and how long a full reload is. */
     static int gunLeft, gunWhole = 1;
+    static float nerve = -1;
+    static boolean nerveBroken;
     private static net.minecraft.client.option.Perspective before;
     private static KeyBinding gunKey, spawnKey, driveKey, rulesKey, panelKey, planKey, travelKey, techKey, mapKey, armyKey, sendKey, becomeKey, wheelKey;
 
@@ -85,6 +87,16 @@ public class ApocClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(gg.dowcraft.apoc.net.ApocNet.Show.ID, (m, c) -> { var on = m.on() < 0 || c.client().world == null ? null : c.client().world.getEntityById(m.on()); String ev = m.event(); net.minecraft.util.math.Vec3d aim = null; int cut = ev.indexOf(gg.dowcraft.apoc.net.ApocNet.AIM); if (cut >= 0) { try { String[] q = ev.substring(cut + 1).split(","); aim = new net.minecraft.util.math.Vec3d(Double.parseDouble(q[0]), Double.parseDouble(q[1]), Double.parseDouble(q[2])); } catch (RuntimeException ignored) {} ev = ev.substring(0, cut); } UaFx.aim = aim; try { UaFx.play(ev, new net.minecraft.util.math.Vec3d(m.x(), m.y(), m.z()), on, m.scale()); } finally { UaFx.aim = null; } });
         net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_TRANSLUCENT.register(Ghosts::draw);
         net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.LAST.register(UaFx::draw);
+        // your own morale: a thin bar over the hotbar, only while it is not full
+        net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback.EVENT.register((d, tick) -> {
+            var c = net.minecraft.client.MinecraftClient.getInstance();
+            if (c.player == null || c.options.hudHidden || nerve < 0 || nerve >= 0.999f && !nerveBroken || c.player.isSpectator()) return;
+            int w = c.getWindow().getScaledWidth(), h = c.getWindow().getScaledHeight(), x = w / 2 - 91, y = h - (c.player.getVehicle() instanceof gg.dowcraft.entity.VehicleEntity ? 78 : c.player.isCreative() ? 30 : 55);
+            d.fill(x, y, x + 182, y + 4, 0x90000000);
+            d.fill(x + 1, y + 1, x + 1 + (int) (180 * Math.max(0, Math.min(1, nerve))), y + 3, nerveBroken ? 0xFFD03030 : nerve > 0.35f ? 0xFF50A0FF : 0xFFE0B020);
+            String s = nerveBroken ? "Morale broken" : "Morale";
+            d.drawTextWithShadow(c.textRenderer, s, x + 182 - c.textRenderer.getWidth(s), y - 9, nerveBroken ? 0xFF6060 : 0xB0C8FF);
+        });
         // what you need to see while you drive: what it is, how whole it is, how to get out
         net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback.EVENT.register((d, tick) -> {
             var c = net.minecraft.client.MinecraftClient.getInstance();
@@ -132,7 +144,7 @@ public class ApocClient implements ClientModInitializer {
         Shots.register();
     }
 
-    private static void reset() {
+    private static void reset() { nerve = -1; nerveBroken = false;
         PlanTool.reset();
         settings = new MatchSettings();
         setup = running = false;

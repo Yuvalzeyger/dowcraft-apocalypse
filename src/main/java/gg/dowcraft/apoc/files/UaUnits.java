@@ -164,7 +164,7 @@ public final class UaUnits {
             List<String> what = new ArrayList<>();
             for (var e : q.entrySet()) if (!e.getKey().equals(REF) && e.getValue() instanceof String s && (s.contains("\\") || s.contains("/") || type.equals("required_ownership"))) what.add(norm(s));
             // "required_squad" with none allowed means: not while that one lives
-            l.add(new Need(type, Boolean.TRUE.equals(q.get(DISPLAY)), what, Boolean.TRUE.equals(q.get(NOT_DONE)) || type.equals("required_squad") && q.get(0x18d836d9) instanceof Number z && z.floatValue() == 0, q.get(POP) instanceof Number n ? n.floatValue() : 0));
+            l.add(new Need(type, Boolean.TRUE.equals(q.get(DISPLAY)), what, Boolean.TRUE.equals(q.get(NOT_DONE)) || type.equals("local_required_addon_exclusive") || type.equals("required_squad") && q.get(0x18d836d9) instanceof Number z && z.floatValue() == 0, q.get(POP) instanceof Number n ? n.floatValue() : 0));
         }
         return l;
     }
@@ -617,6 +617,8 @@ public final class UaUnits {
         for (Sheets.RoleRow r : roles) if (r.faction().equals(race)) {
             String base = Blueprints.base(r.ebps());
             for (String x : refs(entity(race, base), "research_ext", "research")) if (x.toLowerCase(Locale.ROOT).startsWith("research") && !file(x).isEmpty() && gg.dowcraft.apoc.tech.Tech.get(x) == null) at.computeIfAbsent(x, k -> new LinkedHashSet<>()).add("unit:" + base);
+            // a commander's paths ("Dedicated Mind: ..."): UA lists them as add-ons of the unit
+            if (r.tier().equals("commander")) for (String x : refs(entity(race, base), "addon_ext", "addons")) if (!file(x).isEmpty() && gg.dowcraft.apoc.tech.Tech.get(x) == null) at.computeIfAbsent(x, k -> new LinkedHashSet<>()).add("unit:" + base);
         }
         Set<String> was = reached;
         reached = new HashSet<>(was);

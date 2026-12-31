@@ -3,6 +3,13 @@
 Newest first. "Tested" means an automatic test on the build machine unless it says "seen in the game".
 Most of this has had very little real play; see ROADMAP.md for what is known to be weak.
 
+## 0.41.0 (1 Jan 2027)
+- Void shields on titans (a rule): the 16 units with UA's Void Shields take hits on the shield first; beaten down it stays down for a while, left alone it fills again. The big generators' Titanic Shield Boost (3000 Power) makes all your shields whole at once. Tested: the shield holds, then the hull is hurt. The shield's size (a quarter of health) is not UA's number.
+- Superweapon aiming on the war map as in UA: a red disc as wide as the blast; the Orbital Bombardment shows three red marks. Not seen in the game yet.
+- Commander paths: the add-ons UA gives commanders (the Inquisitor Lord's three "Dedicated Mind" paths and 121 more) are in the wargear menu; paths exclude each other as in UA.
+- Your own morale (a rule, not in UA): the unit you play loses heart under fire; a bar over the hotbar shows it. Broken, you run faster and hit weaker.
+- Trade by road: the carrier is of the same kind as your own roomiest ground transport. A new rule lets carriers be robbed: below half health with an enemy beside it, it drops the goods and drives home.
+
 ## 0.40.0 (31 Dec 2026)
 - Units and vehicles carry their lights from UA (a rule): gun lights on Guardsmen, headlights on bikes and Warhounds, flames with the Sisters' leaders, wing lights on aircraft, a glow on Necrons and Tau. 147 kinds of soldier and 142 vehicles. The light really falls on the blocks around them, at night and underground.
 

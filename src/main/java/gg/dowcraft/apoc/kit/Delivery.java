@@ -55,6 +55,13 @@ public final class Delivery {
 
     /** The race's ground vehicle with the most room; none: its cheapest. */
     private static int truck(int side) {
+        // one of his own first: the roomiest ground transport that this side really has standing somewhere
+        int own = -1, most = 0;
+        for (gg.dowcraft.apoc.world.Census.Rec r : gg.dowcraft.apoc.world.Census.all()) if (r.faction == side && r.live instanceof VehicleEntity v && v.isAlive() && v.row() != null && !v.getCommandTags().contains("apoc_cargo") && Sheets.FLIGHT.stream().noneMatch(x -> x.kind().equals(v.row().kind())) && !gg.dowcraft.apoc.world.Heavy.titan(v.row().ebps())) {
+            int n = Hold.room(v.row().ebps());
+            if (n > most) { most = n; own = v.row().index(); }
+        }
+        if (own >= 0) return own;
         int best = -1, room = -1;
         for (Sheets.VehicleRow v : Sheets.VEHICLES) {
             if (!v.faction().equals(Stock.race(side)) || Sheets.FLIGHT.stream().anyMatch(x -> x.kind().equals(v.kind())) || gg.dowcraft.apoc.world.Heavy.titan(v.ebps())) continue;
@@ -99,6 +106,15 @@ public final class Delivery {
 
     private static void say(MinecraftServer s, int side, String t, Formatting c) { for (ServerPlayerEntity p : s.getPlayerManager().getPlayerList()) if (DowWorld.playerFaction(p) >= 0) p.sendMessage(Text.literal(t).formatted(c), false); }
 
+    private static boolean robber(ServerWorld w, Flight f) {
+        for (net.minecraft.entity.LivingEntity e : w.getEntitiesByClass(net.minecraft.entity.LivingEntity.class, f.craft.getBoundingBox().expand(8), x -> x.isAlive() && x != f.craft)) {
+            if (e instanceof ServerPlayerEntity p) { int o = DowWorld.playerFaction(p); if (o >= 0 && o != f.side && !p.isSpectator() && !gg.dowcraft.apoc.world.Teams.allied(o, f.side)) return true; continue; }
+            gg.dowcraft.apoc.world.Census.Rec r = gg.dowcraft.apoc.world.Census.get(e.getUuid());
+            if (r != null && r.faction != f.side && !gg.dowcraft.apoc.world.Teams.allied(r.faction, f.side)) return true;
+        }
+        return false;
+    }
+
     /** Once a second. */
     public static void tick(MinecraftServer s) {
         ServerWorld w = s.getOverworld();
@@ -107,6 +123,15 @@ public final class Delivery {
                 all.remove(f);
                 for (net.minecraft.item.ItemStack st : f.cargo) { net.minecraft.entity.ItemEntity e = new net.minecraft.entity.ItemEntity(w, f.craft.getX(), f.craft.getY() + 0.5, f.craft.getZ(), st.copy()); e.setNeverDespawn(); w.spawnEntity(e); }
                 say(s, f.side, f.ground ? (f.mine ? "Your goods for " + f.whom + " never arrived: the carrier was destroyed." : "The carrier with your goods was destroyed on the road. What it held lies there.") : f.mine ? "Your delivery to " + f.whom + " was shot down." : "The aircraft with your supplies was shot down.", Formatting.RED);
+                continue;
+            }
+            // robbed: beaten below half with a foe beside it, it drops everything and drives home
+            if (f.ground && f.craft != null && !f.cargo.isEmpty() && f.craft.getHealth() < f.craft.getMaxHealth() * 0.5f && gg.dowcraft.apoc.world.Match.settings().on(gg.dowcraft.apoc.rules.WorldOption.TRADE_RAID) && robber(w, f)) {
+                all.remove(f);
+                for (net.minecraft.item.ItemStack st : f.cargo) { net.minecraft.entity.ItemEntity e = new net.minecraft.entity.ItemEntity(w, f.craft.getX(), f.craft.getY() + 0.5, f.craft.getZ(), st.copy()); e.setNeverDespawn(); w.spawnEntity(e); }
+                w.spawnParticles(net.minecraft.particle.ParticleTypes.POOF, f.craft.getX(), f.craft.getY() + 1, f.craft.getZ(), 20, 1, 0.5, 1, 0.02);
+                f.craft.discard();
+                say(s, f.side, f.mine ? "Your goods for " + f.whom + " were robbed on the road. The carrier got away." : "The carrier with your goods was robbed on the road. What it held lies there.", Formatting.RED);
                 continue;
             }
             f.done += pace(f);

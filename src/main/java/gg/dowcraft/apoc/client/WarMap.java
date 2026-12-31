@@ -87,7 +87,8 @@ public final class WarMap extends Screen {
     private static String launchName = "";
 
     /** From a superweapon building's menu: the next click on the map is where it lands. */
-    public static void launch(MinecraftClient c, int building, int n, String name) { open(c); c.setScreen(new WarMap()); launchAt = building; launchN = n; launchName = name; zoom = Math.max(zoom, 3); }
+    private static float launchR;
+    public static void launch(MinecraftClient c, int building, int n, String name, float radius) { open(c); c.setScreen(new WarMap()); launchAt = building; launchN = n; launchName = name; launchR = radius; zoom = Math.max(zoom, 3); }
 
     /** The building you put down with the command link, by its place in your inventory. */
     private static int place = -1;
@@ -160,6 +161,23 @@ public final class WarMap extends Screen {
         int x = (int) px(client.player.getX()), z = (int) pz(client.player.getZ());
         d.fill(x - 2, z - 2, x + 3, z + 3, 0xFFFFFFFF);
         if (power >= 0 || dropping || !strike.isEmpty()) d.drawBorder(mx - 6, my - 6, 13, 13, 0xFFFFB030);
+        if (launchAt >= 0) aim(d, mx, my);
+    }
+
+    /** As in UA: a red disc as wide as the blast under the pointer; the Orbital Bombardment shows three red marks instead. */
+    private void aim(DrawContext d, int mx, int my) {
+        int r = (int) Math.max(4, Math.min(400, launchR / zoom));
+        if (launchName.toLowerCase(java.util.Locale.ROOT).contains("orbital")) {
+            for (int i = 0; i < 3; i++) {
+                double a = Math.PI * 2 * i / 3 - Math.PI / 2 + (System.currentTimeMillis() % 6000) / 6000.0 * Math.PI * 2;
+                int x = mx + (int) Math.round(Math.cos(a) * r * 0.6), y = my + (int) Math.round(Math.sin(a) * r * 0.6);
+                d.fill(x - 4, y - 1, x + 5, y + 1, 0xFFFF2020);
+                d.fill(x - 1, y - 4, x + 1, y + 5, 0xFFFF2020);
+                d.drawBorder(x - 6, y - 6, 12, 12, 0xC0FF2020);
+            }
+        } else for (int y = -r; y <= r; y++) { int w = (int) Math.sqrt(r * r - y * y); d.fill(mx - w, my + y, mx + w + 1, my + y + 1, 0x60FF1010); }
+        for (int i = 0; i < 72; i++) { double a = Math.PI * 2 * i / 72; int x = mx + (int) Math.round(Math.cos(a) * r), y = my + (int) Math.round(Math.sin(a) * r); d.fill(x, y, x + 1, y + 1, 0xFFFF3030); }
+        d.fill(mx - 3, my, mx + 4, my + 1, 0xFFFFFFFF); d.fill(mx, my - 3, mx + 1, my + 4, 0xFFFFFFFF);
     }
 
     @Override

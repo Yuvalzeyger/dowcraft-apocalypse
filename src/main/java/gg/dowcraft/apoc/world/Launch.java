@@ -109,6 +109,7 @@ public final class Launch {
         if (!p.isCreative() && c != null && (c.bankReq < req || c.bankPow < pow)) return say(p, a.name() + " costs " + req + " Requisition and " + pow + " Power.", Formatting.YELLOW);
         if (!p.isCreative() && c != null) { c.bankReq -= req; c.bankPow -= pow; DowWorld.state(p.getServer()).markDirty(); }
         Cast.start(s, a, null, spot, s.faction());
+        if (a.id().toLowerCase(java.util.Locale.ROOT).contains("shieldrecharge")) { int n = Shields.boost(p.getServerWorld(), s.faction()); say(p, n == 0 ? "You have no void shields to boost." : "Void shields whole again: " + n + ".", Formatting.AQUA); }
         if (spot != null && superweapon(a) && a.radius() >= 6) strikes.add(new Strike(p.getServerWorld(), spot, a, s.getUuid(), s.faction(), p.getServerWorld().getTime() + (long) (Math.max(3, a.delay()) * 20)));
         cool.put(s.getUuid() + "|" + a.id(), recharge(a) * 20);
         if (womd(a)) boost.put(s.faction(), p.getServerWorld().getTime() + (long) (Math.max(60, a.duration()) * 20));

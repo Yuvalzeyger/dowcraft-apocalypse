@@ -128,6 +128,7 @@ public final class PlanTool {
             case "prices" -> gg.dowcraft.apoc.net.Prices.hear(n);
             case "kit" -> KitHud.read(n);
             case "garage" -> c.setScreen(new GarageScreen(n));
+            case "nerve" -> { ApocClient.nerve = n.getFloat("v"); ApocClient.nerveBroken = n.getBoolean("b"); }
             case "drive" -> { ApocClient.gunLeft = n.getInt("cd"); ApocClient.gunWhole = Math.max(1, n.getInt("max")); }
             case "sides" -> SidesScreen.read(c, n);
             case "post" -> c.setScreen(new PostScreen(n));

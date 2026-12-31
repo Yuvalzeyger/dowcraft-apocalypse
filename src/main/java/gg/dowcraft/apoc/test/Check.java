@@ -68,6 +68,37 @@ final class Check {
             if (t == 140 && lampMan != null) log("lamps: after he is gone: lights burning {} | light where he stood {}", gg.dowcraft.apoc.world.Lamps.count(), w0.getLightLevel(net.minecraft.world.LightType.BLOCK, lampMan.getBlockPos()));
             return;
         }
+        if (System.getProperty("apoc.only", "").equals("have")) {
+            if (t == 6) {
+                for (Tech.Item i : Tech.everything()) { String n = i.name().toLowerCase(); if (n.contains("schematic") || n.contains("convoy") || n.contains("dedicated mind") || n.contains("ammo stash") || n.contains("shield boost")) log("have: {} | {} | at {} | {} Req {} Power | needs {} | not with {}", i.name(), i.id().replaceAll(".*/", ""), i.at(), i.req(), i.power(), i.needs(), i.not()); }
+                for (Sheets.VehicleRow r : Sheets.VEHICLES) if (r.id().startsWith("inquisition.") && (r.id().contains("rhino") || r.id().contains("chimera") || r.id().contains("land_raider"))) log("have: vehicle {} needs {}", r.id(), gg.dowcraft.apoc.files.UaUnits.limits(r.ebps()));
+                for (gg.dowcraft.apoc.files.Ability a : gg.dowcraft.apoc.files.Ability.of("attrib/ebps/races/space_marines/troops/sm_warhound_titan.rgd")) if (!a.passive()) log("have: Warhound ability {} | cost {} Req {} Power | recharge {}", a.name(), (int) a.cost()[0], (int) a.cost()[1], a.recharge());
+                for (Sheets.RoleRow r : Sheets.ROLES) if (r.ebps().contains("servitor_maintenance") || r.ebps().contains("inquisition_archivist")) log("have: role {} tier {} | builds {} | repair {} | leader {} | needs {}", r.id(), r.tier(), gg.dowcraft.apoc.files.UaUnits.builds(r.ebps()), gg.dowcraft.apoc.files.UaUnits.repairs(r.ebps()), gg.dowcraft.apoc.kit.Builders.leader(r.ebps()), gg.dowcraft.apoc.files.UaUnits.nameOf(r.ebps()));
+                int n5 = 0, bad = 0; StringBuilder sb = new StringBuilder();
+                for (Sheets.RoleRow r : Sheets.ROLES) { int tier = gg.dowcraft.apoc.files.UaUnits.tierOf(r.ebps()); if (tier < 5) continue; n5++; float hp = Scale.health(r.ebps()); int arms = Scale.all(r.ebps()).size(), abil = gg.dowcraft.apoc.files.Ability.of(r.ebps()).size(); boolean flag = hp <= 0 || arms == 0 && abil == 0; if (flag) { bad++; sb.append(r.id()).append(" (health ").append(hp).append(", weapons ").append(arms).append(", abilities ").append(abil).append(") "); } }
+                for (Sheets.VehicleRow r : Sheets.VEHICLES) { int tier = gg.dowcraft.apoc.files.UaUnits.tierOf(r.ebps()); if (tier < 5) continue; n5++; float hp = Scale.health(r.ebps()); int arms = Scale.all(r.ebps()).size(), abil = gg.dowcraft.apoc.files.Ability.of(r.ebps()).size(); boolean flag = hp <= 0 || arms == 0 && abil == 0; if (flag) { bad++; sb.append(r.id()).append(" (health ").append(hp).append(", weapons ").append(arms).append(", abilities ").append(abil).append(") "); } }
+                log("have: tier 5 and above: {} units and vehicles, {} with no health or with neither weapons nor abilities: {}", n5, bad, sb);
+                int up5 = 0, upBad = 0; StringBuilder ub = new StringBuilder();
+                for (Tech.Item i : Tech.everything()) { if (i.addon() || i.at().isEmpty() || i.at().get(0).startsWith("unit:")) continue; String n = i.id().toLowerCase(); if (!(n.contains("tier5") || n.contains("tier_5") || n.contains("apocalypse") || n.contains("titan"))) continue; up5++; if (i.req() <= 0 && i.power() <= 0 || i.name().isBlank()) { upBad++; ub.append(i.id().replaceAll(".*/", "")).append(' '); } }
+                log("have: late research (tier 5, apocalypse, titan in the file name): {} items, {} with no price or no name: {}", up5, upBad, ub);
+            }
+            return;
+        }
+        if (System.getProperty("apoc.only", "").equals("v41")) {
+            net.minecraft.server.world.ServerWorld w1 = p.getServerWorld();
+            if (t == 6) {
+                int n = 0; for (Tech.Item i : Tech.everything()) if (i.id().startsWith("addons") && !i.at().isEmpty() && i.at().get(0).startsWith("unit:")) { n++; if (i.at().get(0).contains("inquisitor_lord")) log("v41: path {} | {} Req {} Power | needs {} | not {} | effects {}", i.name(), i.req(), i.power(), i.needs(), i.not(), i.effects().size()); }
+                log("v41: commander add-ons loaded: {}", n);
+                int sh = 0; for (Sheets.VehicleRow r : Sheets.VEHICLES) if (gg.dowcraft.apoc.world.Shields.has(r.ebps()) > 0) sh++; for (Sheets.RoleRow r : Sheets.ROLES) if (gg.dowcraft.apoc.world.Shields.has(r.ebps()) > 0) sh++;
+                log("v41: units and vehicles with void shields: {}", sh);
+                for (Sheets.VehicleRow r : Sheets.VEHICLES) if (dozerCar == null && r.ebps().contains("sm_warhound_titan")) { dozerCar = gg.dowcraft.DowCraft.VEHICLE.create(w1); dozerCar.refreshPositionAndAngles(p.getX() + 20, p.getY() + 1, p.getZ(), 0, 0); dozerCar.setup(r.index(), 0, gg.dowcraft.entity.VehicleEntity.AUTO, p.getUuid()); dozerCar.setAiDisabled(true); w1.spawnEntity(dozerCar); log("v41: titan {} health {}", r.id(), dozerCar.getMaxHealth()); }
+            }
+            if (dozerCar != null && (t == 10 || t == 12 || t == 14 || t == 16)) { float before = dozerCar.getHealth(); dozerCar.timeUntilRegen = 0; dozerCar.damage(w1.getDamageSources().explosion(null, null), dozerCar.getMaxHealth() * 0.1f); log("v41: hit of {} -> hull lost {} | shield left {}", dozerCar.getMaxHealth() * 0.1f, before - dozerCar.getHealth(), gg.dowcraft.apoc.world.Shields.part(dozerCar)); }
+            if (dozerCar != null && (t == 120 || t == 260 || t == 480)) log("v41: t {} shield left {}", t, gg.dowcraft.apoc.world.Shields.part(dozerCar));
+            if (t == 20) { gg.dowcraft.apoc.world.Nerve.hit(p, 6, false); log("v41: player morale after a hit of 6: {} broken {} (rule on {})", gg.dowcraft.apoc.world.Nerve.left(p.getUuid()), gg.dowcraft.apoc.world.Nerve.broken(p.getUuid()), gg.dowcraft.apoc.world.Nerve.on()); }
+            if (t == 120 || t == 400) log("v41: player morale later: {}", gg.dowcraft.apoc.world.Nerve.left(p.getUuid()));
+            return;
+        }
         if (System.getProperty("apoc.only", "").equals("dozer")) {
             gg.dowcraft.world.DowState.Choice c0 = gg.dowcraft.world.DowWorld.state(s).choices.get(p.getUuid());
             if (c0 == null || c0.hq == null) return;
