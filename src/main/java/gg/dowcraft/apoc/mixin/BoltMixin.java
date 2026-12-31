@@ -28,6 +28,37 @@ public abstract class BoltMixin {
         if (w instanceof ServerWorld s) gg.dowcraft.apoc.files.Flash.fired(s, at, dir, owner);
     }
 
+    @Unique private int apoc$family = -1;
+
+    /** 0 bolts and bullets, 1 las and other beams, 2 plasma, 3 missiles, 4 cannon shells, 5 shuriken and needles. */
+    @Unique private static int apoc$familyOf(String weapon) {
+        String n = weapon == null ? "" : weapon.toLowerCase(java.util.Locale.ROOT);
+        if (n.matches(".*(missile|rocket|rokkit|launcher|krak|hunter_killer|torpedo).*")) return 3;
+        if (n.matches(".*(plasma|blaster|starcannon|sunfury|burst_cannon|ion_|fusion).*")) return 2;
+        if (n.matches(".*(las|lance|pulse|gauss|tesla|rail|beam|laser|prism|pulsar|volkite).*") && !n.contains("blast")) return 1;
+        if (n.matches(".*(battle_cannon|earthshaker|mortar|basilisk|demolisher|lobba|kannon|vanquisher|shell|howitzer|artillery|siege).*")) return 4;
+        if (n.matches(".*(shuriken|needle|splinter|sniper|flechette).*")) return 5;
+        return 0;
+    }
+
+    @Inject(method = "tick", at = @At("HEAD"))
+    private void apoc$family(CallbackInfo ci) {
+        BoltEntity b = (BoltEntity) (Object) this;
+        if (!(b.getWorld() instanceof ServerWorld w) || !gg.dowcraft.apoc.world.Match.settings().on(gg.dowcraft.apoc.rules.WorldOption.WEAPON_FEEL)) return;
+        if (apoc$family < 0) {
+            apoc$family = apoc$familyOf(gg.dowcraft.apoc.world.Siege.weaponOf(b.getOwner()));
+            double k = switch (apoc$family) { case 1 -> 2.2; case 2 -> 0.7; case 3 -> 0.55; case 4 -> 0.8; case 5 -> 1.4; default -> 1; };
+            if (k != 1) { b.setVelocity(b.getVelocity().multiply(k)); b.velocityModified = true; }
+        }
+        switch (apoc$family) {
+            case 1 -> w.spawnParticles(ParticleTypes.ELECTRIC_SPARK, b.getX(), b.getY(), b.getZ(), 1, 0.02, 0.02, 0.02, 0);
+            case 2 -> w.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, b.getX(), b.getY(), b.getZ(), 2, 0.08, 0.08, 0.08, 0.005);
+            case 3 -> { w.spawnParticles(ParticleTypes.SMOKE, b.getX(), b.getY(), b.getZ(), 3, 0.06, 0.06, 0.06, 0.01); w.spawnParticles(ParticleTypes.SMALL_FLAME, b.getX(), b.getY(), b.getZ(), 1, 0.02, 0.02, 0.02, 0); }
+            case 4 -> w.spawnParticles(ParticleTypes.SMOKE, b.getX(), b.getY(), b.getZ(), 1, 0.05, 0.05, 0.05, 0.005);
+            default -> {}
+        }
+    }
+
     @Inject(method = "tick", at = @At("HEAD"))
     private void apoc$glow(CallbackInfo ci) {
         BoltEntity b = (BoltEntity) (Object) this;
@@ -38,6 +69,8 @@ public abstract class BoltMixin {
     private void apoc$hit(HitResult hit, CallbackInfo ci) {
         BoltEntity b = (BoltEntity) (Object) this;
         if (!(b.getWorld() instanceof ServerWorld w)) return;
+        if (hit.getType() != HitResult.Type.MISS && apoc$family == 2) w.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, hit.getPos().x, hit.getPos().y, hit.getPos().z, 14, 0.3, 0.3, 0.3, 0.06);
+        if (hit.getType() != HitResult.Type.MISS && apoc$family == 3) w.spawnParticles(ParticleTypes.EXPLOSION, hit.getPos().x, hit.getPos().y, hit.getPos().z, 2, 0.3, 0.3, 0.3, 0);
         if (hit.getType() != HitResult.Type.MISS) Siege.spark(w, hit.getPos(), b.getOwner(), hit instanceof net.minecraft.util.hit.EntityHitResult z ? z.getEntity() : null);
         gg.dowcraft.apoc.world.Scale.blast(w, hit.getPos(), b, hit instanceof net.minecraft.util.hit.EntityHitResult e ? e.getEntity() : null);
         if (apoc$heat().any() && Heat.hit(w, hit, b.getOwner(), apoc$shot)) return;

@@ -3,6 +3,11 @@
 Newest first. "Tested" means an automatic test on the build machine unless it says "seen in the game".
 Most of this has had very little real play; see ROADMAP.md for what is known to be weak.
 
+## 0.32.0 (31 Dec 2026)
+- Menus instead of commands: sneak and right-click any vehicle of yours for its menu, with "Drive it yourself" and, on titans and relic vehicles, "Upgrade weapons" with the price. In creative mode, key J opens a list of every soldier, vehicle and building to spawn, with a search box.
+- Shots by weapon family (new rule, on by default): las, gauss and rail shots are very fast with sparks; plasma is slow, glows and bursts on impact; missiles fly slowly on smoke; cannon shells are heavy; shuriken and needles are quick.
+- While you drive: a bar with the vehicle's name and health, and the keys.
+
 ## 0.31.0 (31 Dec 2026)
 - Superweapons are aimed on the war map: press the superweapon's button and the map opens; click where it lands, anywhere in the world. The land at the target is loaded for the strike.
 - Titan weapon upgrades: `/arm` while you drive a titan or relic vehicle (or stand next to it) buys its next set of weapons at UA's prices. A Warhound goes from mega bolters to turbo lasers to plasma blastguns.

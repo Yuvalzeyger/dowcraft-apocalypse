@@ -43,7 +43,7 @@ public class ApocClient implements ClientModInitializer {
     public static boolean showPanel = true;
     private static boolean wasDriving;
     private static net.minecraft.client.option.Perspective before;
-    private static KeyBinding driveKey, rulesKey, panelKey, planKey, travelKey, techKey, mapKey, armyKey, sendKey, becomeKey, wheelKey;
+    private static KeyBinding spawnKey, driveKey, rulesKey, panelKey, planKey, travelKey, techKey, mapKey, armyKey, sendKey, becomeKey, wheelKey;
 
     /** One of UA's pictures, any size. */
     static void picture(net.minecraft.client.gui.DrawContext d, net.minecraft.util.Identifier id, int x, int y, int size) { com.mojang.blaze3d.systems.RenderSystem.enableBlend(); d.drawTexture(id, x, y, size, size, 0, 0, 1, 1, 1, 1); com.mojang.blaze3d.systems.RenderSystem.disableBlend(); }
@@ -75,12 +75,26 @@ public class ApocClient implements ClientModInitializer {
         wheelKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.dowcraft_apocalypse.wheel", GLFW.GLFW_KEY_LEFT_ALT, "key.categories.dowcraft_apocalypse"));
         becomeKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.dowcraft_apocalypse.become", GLFW.GLFW_KEY_O, "key.categories.dowcraft_apocalypse"));
         techKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.dowcraft_apocalypse.tech", GLFW.GLFW_KEY_K, "key.categories.dowcraft_apocalypse"));
+        spawnKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.dowcraft_apocalypse.spawn", GLFW.GLFW_KEY_J, "key.categories.dowcraft_apocalypse"));
         driveKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.dowcraft_apocalypse.drive", GLFW.GLFW_KEY_G, "key.categories.dowcraft_apocalypse"));
         travelKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.dowcraft_apocalypse.travel", GLFW.GLFW_KEY_H, "key.categories.dowcraft_apocalypse"));
         ClientPlayNetworking.registerGlobalReceiver(gg.dowcraft.apoc.plan.PlanNet.Tell.ID, (m, c) -> PlanTool.hear(m.nbt()));
         ClientPlayNetworking.registerGlobalReceiver(gg.dowcraft.apoc.net.ApocNet.Show.ID, (m, c) -> { var on = m.on() < 0 || c.client().world == null ? null : c.client().world.getEntityById(m.on()); String ev = m.event(); net.minecraft.util.math.Vec3d aim = null; int cut = ev.indexOf(gg.dowcraft.apoc.net.ApocNet.AIM); if (cut >= 0) { try { String[] q = ev.substring(cut + 1).split(","); aim = new net.minecraft.util.math.Vec3d(Double.parseDouble(q[0]), Double.parseDouble(q[1]), Double.parseDouble(q[2])); } catch (RuntimeException ignored) {} ev = ev.substring(0, cut); } UaFx.aim = aim; try { UaFx.play(ev, new net.minecraft.util.math.Vec3d(m.x(), m.y(), m.z()), on, m.scale()); } finally { UaFx.aim = null; } });
         net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_TRANSLUCENT.register(Ghosts::draw);
         net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.LAST.register(UaFx::draw);
+        // what you need to see while you drive: what it is, how whole it is, how to get out
+        net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback.EVENT.register((d, tick) -> {
+            var c = net.minecraft.client.MinecraftClient.getInstance();
+            if (c.player == null || c.options.hudHidden || !(c.player.getVehicle() instanceof gg.dowcraft.entity.VehicleEntity v)) return;
+            int w = c.getWindow().getScaledWidth(), h = c.getWindow().getScaledHeight(), x = w / 2 - 91, y = h - 62;
+            float part = Math.max(0, Math.min(1, v.getHealth() / Math.max(1, v.getMaxHealth())));
+            d.fill(x, y, x + 182, y + 7, 0x90000000);
+            d.fill(x + 1, y + 1, x + 1 + (int) (180 * part), y + 6, part > 0.5f ? 0xFF3FBF3F : part > 0.25f ? 0xFFE0B020 : 0xFFD03030);
+            String name = v.getName().getString() + "  " + (int) v.getHealth() + " / " + (int) v.getMaxHealth();
+            d.drawTextWithShadow(c.textRenderer, name, x, y - 10, 0xFFFFFF);
+            String keys = "W S drive  A D turn  click fire  [" + driveKey.getBoundKeyLocalizedText().getString() + "] out";
+            d.drawTextWithShadow(c.textRenderer, keys, x + 182 - c.textRenderer.getWidth(keys), y - 10, 0xB0B0B0);
+        });
         HudRenderCallback.EVENT.register(PlanTool::hint);
         ClientTickEvents.END_CLIENT_TICK.register(c -> {
             while (mapKey.wasPressed()) if (c.currentScreen == null && c.player != null) WarMap.open(c);
@@ -89,6 +103,7 @@ public class ApocClient implements ClientModInitializer {
             while (wheelKey.wasPressed()) if (c.currentScreen == null && c.player != null) c.setScreen(new WheelScreen(wheelKey));
             while (sendKey.wasPressed()) if (c.currentScreen == null && c.player != null) ArmyScreen.send(c);
             while (techKey.wasPressed()) if (c.currentScreen == null && c.player != null) TechScreen.open(c, null);
+            while (spawnKey.wasPressed()) if (c.player != null && c.currentScreen == null) { if (c.player.isCreative() || c.player.hasPermissionLevel(2)) c.setScreen(new SpawnScreen()); else c.player.sendMessage(net.minecraft.text.Text.literal("The spawn list is for creative mode."), true); }
             while (driveKey.wasPressed()) if (c.player != null) c.player.networkHandler.sendChatCommand("drive");
             // behind the vehicle while you drive it, back to your own eyes when you get out
             boolean driving = c.player != null && c.player.getVehicle() instanceof gg.dowcraft.entity.VehicleEntity;

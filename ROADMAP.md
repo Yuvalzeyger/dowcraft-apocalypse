@@ -4,7 +4,7 @@ Nothing here has a date. The order inside each part is the order it is meant to 
 
 ## Next
 0. Titan upgrades into a proper menu on the titan (now a command), with the upgraded gun also seen and heard. Tier 5 units and upgrades checked one by one.
-1. Weapons that feel like their UA counterparts: UA's own reload and burst rhythm, the right kind of shot per weapon family, UA's tracers and impacts.
+1. Weapons that feel like their UA counterparts: UA's own reload and burst rhythm, UA's tracers and impacts (shots by family are in since 0.32.0).
 2. More kinds of vehicle control: real flight for aircraft, strafing walkers, bikes, a turret that turns on the model, all guns of a vehicle (main, secondary, cycling), reload shown on screen.
 3. A menu on the squad or vehicle itself: reinforce, buy weapons. Buildings only sell the research that unlocks them.
 4. Vehicles on mountains; commanders stuck at walls.

@@ -49,7 +49,8 @@ public final class Garage {
             || Ability.of(k).stream().anyMatch(a -> a.passive() && a.radius() > 1 && a.changes().stream().anyMatch(c -> c.type().contains("regeneration") || c.type().contains("reload") || c.type().contains("repair"))));
     }
 
-    public static boolean useful(VehicleEntity v) { return v.row() != null && (Hold.room(v.row().ebps()) > 0 || support(v)); }
+    /** Every vehicle of yours has a menu: at the least you can drive it from there. */
+    public static boolean useful(VehicleEntity v) { return v.row() != null; }
 
     public static void tell(ServerPlayerEntity p, VehicleEntity v) {
         NbtCompound n = new NbtCompound();
@@ -60,6 +61,10 @@ public final class Garage {
         n.putInt("used", Hold.used(v));
         n.putInt("chests", bay(v).apoc$chests());
         n.putBoolean("support", support(v));
+        boolean big = gg.dowcraft.apoc.world.Heavy.superheavy(v.row().ebps());
+        int step = Titans.step(v), most = big ? gg.dowcraft.apoc.world.Scale.steps(v.row().ebps()) : 0;
+        n.putInt("guns", step); n.putInt("gunsMost", most);
+        if (step < most) { double[] c = gg.dowcraft.apoc.world.Scale.upgradePrice(v.row().ebps(), step + 1); n.putInt("gunsReq", (int) c[0]); n.putInt("gunsPow", (int) c[1]); }
         n.putBoolean("camp", v.getUuid().equals(camps.get(p.getUuid())));
         n.putInt("have", p.isCreative() ? 99 : p.getInventory().count(Items.CHEST));
         PlanNet.send(p, n);
@@ -84,6 +89,8 @@ public final class Garage {
                 say(p, "The space is free for a squad again.", true);
             }
             case "open" -> { open(p, v, n.getInt("page")); return; }
+            case "drive" -> { if (v.hasPassengers()) say(p, "Somebody is driving it.", false); else { p.startRiding(v, true); p.sendMessage(Text.literal("W and S drive, A and D turn, look to aim, click to fire. G or sneak to get out.").formatted(Formatting.GREEN), false); } p.closeHandledScreen(); return; }
+            case "arm" -> { String s = Titans.upgrade(p, v); p.sendMessage(Text.literal(s).formatted(s.startsWith("Upgrade") ? Formatting.GREEN : Formatting.YELLOW), false); }
             case "out" -> { int k = Hold.unload(v, 1); say(p, k == 0 ? "Nobody is aboard." : k + " out.", k > 0); }
             case "bench" -> {
                 if (!support(v)) return;
