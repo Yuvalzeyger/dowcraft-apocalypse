@@ -1,0 +1,42 @@
+import("ScarUtil.scar")
+import("WXPScarUtil.scar")
+import("WCUtil.scar")
+
+local function each(f)
+	for i = 0, World_GetPlayerCount() - 1 do f(World_GetPlayerAt(i)) end
+end
+
+local function change(p, name, how, value)
+	local m = Modifier_Create(MAT_Player, name, how, false, value, "")
+	pcall(Modifier_ApplyToPlayer, m, p)
+	Modifier_Destroy(m)
+end
+
+-- a Minecraft day
+slow_rising_threat_DAY = 1200
+
+slow_rising_threat_days = 0
+
+local function foes(value)
+	each(function(p)
+		if Player_IsHuman(p) == false then
+			change(p, "min_damage_weapon_modifier", MUT_Multiplication, value)
+			change(p, "max_damage_weapon_modifier", MUT_Multiplication, value)
+		end
+	end)
+end
+
+function slow_rising_threat_go()
+	foes(0.5)
+	Rule_AddInterval(slow_rising_threat_grow, slow_rising_threat_DAY)
+end
+
+function slow_rising_threat_grow()
+	slow_rising_threat_days = slow_rising_threat_days + 1
+	foes(1.08)
+	if slow_rising_threat_days >= 12 then Rule_Remove(slow_rising_threat_grow) end
+end
+
+function slow_rising_threat_setup() Rule_AddOneShot(slow_rising_threat_go, 1) end
+
+Scar_AddInit(slow_rising_threat_setup)

@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "dowcraft_apocalypse",
+  "version": "${version}",
+  "name": "DowCraft Apocalypse",
+  "description": "Add-on for the DowCraft mod (Minecraft: Dawn of War) that turns it into Dawn of War: Ultimate Apocalypse. Needs your own copy of Dawn of War and of the Ultimate Apocalypse mod.",
+  "authors": [
+    "Yuval",
+    "Claude"
+  ],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "gg.dowcraft.apoc.Apocalypse"
+    ],
+    "client": [
+      "gg.dowcraft.apoc.client.ApocClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*",
+    "dowcraft": "0.19.1"
+  },
+  "mixins": [
+    "dowcraft_apocalypse.mixins.json"
+  ]
+}

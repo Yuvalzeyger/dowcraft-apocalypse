@@ -1,0 +1,173 @@
+# Worker trees and jobs as a table (worker rework, Yuval 30 Dec). Read by world/Trees and world/Jobs.
+# A file config/dowcraft-apocalypse-trees.txt with the same lines changes or adds rows without a new build.
+#
+# TREE ROW:  race  unit  EFFECT  values  [aura=blocks] [on=worker|infantry|vehicle|turret|building|squad|all] [only=a,b]
+#   race    a race id, or * for all.   unit: "worker" = the race's worker, else a piece of a unit's id (techmarine).
+#   values  five numbers for worker upgrades 1 to 5, or one "N%" = N% more with every upgrade (10% -> 1.1 1.2 1.3 1.4 1.5).
+#   aura    the row does not change the unit itself but your things within so many blocks of it (five numbers allowed: 16,16,16,20,28).
+#   on      what an aura changes ("squad" = the squad he is attached to).   only: pieces of unit ids it is limited to.
+# EFFECTS that multiply (1 = no change): HEALTH ARMOUR DAMAGE WALK WORK GATHER BUILD REPAIR CARRY CAPTURE DISMANTLE SOULS PRICE TRADE
+# EFFECTS that are amounts (0 = none):   REGEN (% of health a second)  LOOT (blocks they pick things up from)  FLY (blocks)  TWO_JOBS (1 = on)
+# unfinished race unit  = shown as "(unfinished)" in the worker screen, the research and the codex.
+#
+# JOB ROW:   job  id  upgrade  who  title | what it does
+#   who     all, or all-a,b (all but), or a,b (only these).   A second row "job id upgrade race" moves it for one race.
+#   A job shows up in the game only when its code exists (Jobs.DOERS).
+
+# ---- Space Marines: the best all-rounder
+space_marines worker     HEALTH   10%
+space_marines worker     ARMOUR   5%
+space_marines worker     TWO_JOBS 0 0 0 1 1
+# upgrade 5 (Claude's invention, Yuval left it open): machine spirit: Servitors repair twice as fast
+space_marines worker     REPAIR   1 1 1 1 2
+space_marines techmarine HEALTH   15%
+space_marines techmarine REPAIR   15%
+
+# ---- Chaos: Forced Labor
+chaos worker     WORK   5%
+chaos worker     HEALTH 5%
+chaos lord_undivided  WORK   5%
+chaos lord_undivided  HEALTH 10%
+chaos lord_undivided  DAMAGE 1 1 1.10 1.15 1.25 aura=16,16,16,16,28 on=vehicle
+chaos lord_undivided  ARMOUR 1 1 1.10 1.15 1.25 aura=16,16,16,16,28 on=vehicle
+chaos lord_undivided  DAMAGE 1 1 1.20 1.30 1.50 aura=16,16,16,16,28 on=vehicle only=defiler,scorpion,decimator,slaughterer,grinder,hellbrute,fiend
+chaos lord_undivided  REGEN  0 0 0 0 1 aura=28 on=vehicle only=defiler,scorpion,decimator,slaughterer,grinder,hellbrute,fiend
+
+# ---- Guard Enginseer: he is the Guard's worker in the mod (unfinished: he should do more at the front)
+#      He cannot join a squad or sit in a vehicle as a worker, so "attached" and "in a vehicle" are: soldiers and vehicles close to him.
+guard worker HEALTH 15%
+guard worker DAMAGE 10%
+guard worker ARMOUR 5%
+guard worker BUILD  10%
+guard worker REPAIR 10%
+guard worker DAMAGE 5% aura=6 on=infantry
+guard worker ARMOUR 5% aura=6 on=infantry
+guard worker REGEN  0.5 0.75 1 1.25 1.5 aura=4 on=vehicle
+guard worker WALK   4% aura=4 on=vehicle
+
+# ---- Sisters
+sisters worker   HEALTH    10%
+sisters worker   DISMANTLE 20%
+sisters almoness HEALTH    10%
+sisters almoness DISMANTLE 20%
+
+# ---- Inquisition: the Maintenance Servitor is its worker; the Archivist is not a unit of the mod yet (unfinished)
+inquisition worker HEALTH 10%
+inquisition worker ARMOUR 5%
+# the Archivist: only if the unit exists in the game (it is missing on the art-less test machine)
+inquisition archivist HEALTH 10%
+inquisition archivist ARMOUR 5%
+unfinished inquisition worker
+
+# ---- Eldar Bonesinger
+eldar worker HEALTH 10%
+eldar worker ARMOUR 5%
+# 4 the four songs: plating on buildings and vehicles near him, lifting blocks into place, singing ore out of stone; mending is the job below
+eldar worker ARMOUR 1 1 1 1.15 1.2 aura=12 on=building
+eldar worker ARMOUR 1 1 1 1.15 1.2 aura=12 on=vehicle
+eldar worker BUILD  1 1 1 1.3 1.4
+eldar worker GATHER 1 1 1 1.3 1.4
+unfinished eldar worker
+
+# ---- Dark Eldar Slave (unfinished: upgrades 4 and 5 are plain stats for now)
+dark_eldar worker HEALTH 10%
+dark_eldar worker ARMOUR 5%
+dark_eldar worker LOOT   32 40 40 40 40
+# upgrades 4 and 5 are Claude's invention (Yuval left them open): 4 "pain engines": a slave's death gives 8 souls (in world/Feats);
+# 5 "flesh market": slaves at a quarter of the price and twice the souls
+dark_eldar worker SOULS  1.1 1.2 1.2 1.3 2
+dark_eldar worker PRICE  1 1 0.5 0.5 0.25
+
+# ---- Necron Scarabs
+necrons worker HEALTH  10%
+necrons worker GATHER  1.1 1.2 1.2 1.2 1.2
+# not wired into the game yet (no code reads it): necrons worker CAPTURE 1.1 1.2 1.2 1.2 1.2
+# 3 burrow: fast on foot and strip mines; 4 attack Scarabs guard them (world/Feats); 5 break items into Power (Powers screen)
+necrons worker WALK    1 1 1.4 1.4 1.4
+necrons worker GATHER  1 1 1.5 1.5 1.5
+necrons worker REGEN   0.5 1 1 1 1
+
+# ---- Ork Gretchin (unfinished: plain stats for now)
+orks worker HEALTH 10%
+orks worker DAMAGE 10%
+orks worker WALK   1.1 1.1 1.1 1.1 1.1
+orks worker LOOT   48 48 48 48 48
+# 3 the Grot leader's work aura: Gretchin near each other work faster; a mine for a price (Powers screen); 4 the kannon (Powers screen);
+# 5 is Claude's invention (Yuval left it open): "da best scrap": half as much again of everything they carry
+orks worker WORK   1 1 1.15 1.2 1.25 aura=12 on=worker
+orks worker CARRY  1 1 1 1 1.5
+
+# ---- Tau drones
+tau worker HEALTH 5%
+tau worker WALK   1.10 1.15 1.20 1.25 1.30
+tau worker FLY    8 12 16 20 24
+tau worker TRADE  1 0.9 0.9 0.85 0.8
+# XV30 (the Tau builder commander): from 3 he builds and repairs faster, at 5 twice as fast and takes far less harm
+tau builder_commander BUILD  1 1 1.3 1.5 2
+tau builder_commander REPAIR 1 1 1.3 1.5 2
+tau builder_commander ARMOUR 1 1 1 1.2 1.5
+unfinished tau worker
+
+# ---- Daemons and Tyranids: their trees come with the new mechanics and with biomass
+# Daemons: Possession is cheaper at 5 and quicker at 4 (world/Deeds). Tyranids: 2 fast tunnels, 3 strip mines and the swarm near them is quicker,
+# 4 adrenal glands (Claude's invention: Rippers work 30% faster while the swarm holds more than 100 biomass), 5 the digestion pool (Powers screen)
+tyranids worker WALK   1 1.3 1.3 1.3 1.3
+tyranids worker GATHER 1 1 1.5 1.5 1.5
+tyranids worker WALK   1 1 1.15 1.15 1.15 aura=12 on=infantry
+
+# ---- Jobs (WORKERS-REWORK.md section 2)
+job light    1 all-tyranids,daemons,dark_eldar                          Light up areas | They put torches where it is dark on your land.
+job storage  2 all-tyranids,daemons                                     Organize storage | They keep your chests sorted.
+job cook     2 space_marines,guard,sisters,inquisition,orks,chaos       Cook and smelt | They cook food and smelt ore in your furnaces.
+job breed    2 guard,tau,eldar,inquisition,orks                         Breed, shear and tame | They look after your animals.
+job guide    2 guard,tau,eldar,inquisition,orks                         Guide lost animals home | They bring strays back to the pasture.
+job fish     2 guard,tau,orks                                           Fish | They fish at the nearest water and bring the catch home.
+job moat     2 guard,space_marines,orks,necrons,tyranids,chaos          Dig moats | They dig a ditch around what you mark.
+job carry    2 tau,inquisition,necrons,orks                             Carry between chests | They move things from one chest to another.
+job bodies   3 all                                                      Bury or collect bodies | They clear the dead from your land.
+job caves    3 guard,space_marines,orks,necrons,tyranids,dark_eldar     Cave bases | They fit out explored caves with chests, a crafting table and a furnace.
+job mend     3 space_marines,guard,inquisition,chaos,necrons,tau        Repair your items | They mend the tools and armour you leave with them.
+job trade    3 tau,guard,eldar                                          Trade with villages | They trade your spare goods with villagers.
+job brew     3 sisters,dark_eldar,chaos,eldar                           Brew | They brew potions at your brewing stands.
+job enchant  3 eldar,inquisition,sisters,space_marines,chaos,dark_eldar Enchant from the bank | They enchant your gear with levels from the bank.
+job enchant  4 dark_eldar
+job mend     4 eldar
+
+# ---- What the land gives (rule "Workers bring what the land has"): with every load a worker brings home, a chance for something
+#      of the biome the Headquarters stands in.   biome <piece of the biome's name> <item> <chance in %> [how many]
+biome desert      sand 20 2
+biome desert      cactus 10
+biome badlands    terracotta 20 2
+biome badlands    gold_nugget 10 2
+biome jungle      bamboo 20 3
+biome jungle      cocoa_beans 15 2
+biome jungle      melon_slice 10 2
+biome swamp       clay_ball 20 2
+biome swamp       slime_ball 4
+biome mangrove    mangrove_log 15 2
+biome taiga       sweet_berries 15 2
+biome snowy       snowball 20 3
+biome frozen      ice 10
+biome ice_spikes  packed_ice 15
+biome ocean       kelp 20 2
+biome ocean       cod 8
+biome beach       sand 20 2
+biome river       clay_ball 10
+biome mushroom    red_mushroom 20 2
+biome savanna     acacia_log 15 2
+biome dark_forest brown_mushroom 15 2
+biome birch       birch_log 15 2
+biome cherry      cherry_log 15 2
+biome forest      apple 8
+biome plains      wheat_seeds 15 2
+biome meadow      honeycomb 5
+biome peaks       emerald 2
+biome hills       emerald 2
+biome stony       coal 10
+biome grove       snowball 15 2
+biome nether      netherrack 30 4
+biome soul_sand   soul_sand 20 2
+biome crimson     crimson_stem 15 2
+biome warped      warped_stem 15 2
+biome basalt      basalt 30 3
+biome end         end_stone 30 3

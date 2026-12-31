@@ -1,0 +1,649 @@
+{
+ "annihilate": {
+  "title": "Annihilate",
+  "text": "An army is out when it has no building left that can train troops or vehicles. The last side standing wins. This is the normal Dawn of War match.",
+  "s": "full"
+ },
+ "destroyhq": {
+  "title": "Destroy the Headquarters",
+  "text": "An army is out when its last Headquarters falls, whatever else it still has. The fastest way to end a war, for you as well.",
+  "s": "full"
+ },
+ "exterminate": {
+  "title": "Extermination",
+  "text": "An army is out only when every building and every unit it has is gone. The longest way to win.",
+  "s": "full"
+ },
+ "assassinate": {
+  "title": "Assassinate",
+  "text": "Every army gets one commander at its base when the match begins. When he dies, his army is out. Yours counts too: he is a unit you command, not you yourself.",
+  "s": "full"
+ },
+ "civilian_slaughter": {
+  "title": "Protect the Civilians",
+  "text": "Every army gets three groups of civilians at its base, not yet a whole village. When all of an army's civilians are dead, that army is out. Hide yours behind walls.",
+  "s": "full",
+  "kind": "WIN"
+ },
+ "g_winlose_convoyescort": {
+  "title": "Convoy",
+  "text": "Every army gets three transports at its base. The first to bring one to the middle of the map, where you started, wins. Lose all three and you are out. Enemy armies don't drive theirs on purpose, so this is mostly your own race.",
+  "s": "part"
+ },
+ "controlarea": {
+  "title": "Control the Land",
+  "text": "Hold two thirds of all strategic points for 8 minutes. The clock stops when you drop below that. You also win when every other army is gone.",
+  "s": "full"
+ },
+ "strategicobjective": {
+  "title": "Take and Hold",
+  "text": "Hold more than half of the villages in the war for 7 minutes. Villages are this mod's critical locations, about one near each army. In a world without villages only the fight to the last army is left.",
+  "s": "full"
+ },
+ "kingofthehill": {
+  "title": "King of the Hill",
+  "text": "Every strategic point you hold earns you 1 a second. The first army to 5,000 wins: with ten points that takes a bit over 8 minutes. The scores are on your screen.",
+  "s": "full"
+ },
+ "landgrab": {
+  "title": "Land Grab",
+  "text": "A clock runs for 9 minutes, plus 3 for each army. When it stops, whoever holds the most wins: a strategic point counts 1, a relic 2, a village 3.",
+  "s": "full"
+ },
+ "suddendeath": {
+  "title": "Sudden Death",
+  "text": "Lose one strategic point that you held and your army is out. So is any enemy you take one from. Short and nervous.",
+  "s": "full"
+ },
+ "economicvictory": {
+  "title": "Economic Victory",
+  "text": "The first army with 750 Requisition and 750 Power in the bank at the same time wins. Necrons need 1,500 Power instead. You get a warning when somebody is at three quarters. You also win when every other army is gone.",
+  "s": "full"
+ },
+ "g_winlose_killcount": {
+  "title": "Kill Count",
+  "text": "The game draws a number between 100 and 2,500 when the match begins. The first army to kill that many wins. The count is on your screen.",
+  "s": "full"
+ },
+ "victorypoints0500": {
+  "title": "Victory Points (500)",
+  "text": "The villages you hold earn victory points. The first side to 500 wins. Your score slowly drains while you hold none. Without villages in the world, only the fight to the last army is left.",
+  "s": "full"
+ },
+ "victorypoints2000": {
+  "title": "Victory Points (2,000)",
+  "text": "The same, but to 2,000 points, for a longer war over the villages.",
+  "s": "full"
+ },
+ "victorypointszznodecay": {
+  "title": "Victory Points: no drain",
+  "text": "Tick it with Victory Points: your score no longer drains while you hold no village. Does nothing alone.",
+  "s": "full"
+ },
+ "victorypointszzredux": {
+  "title": "Victory Points: most villages only",
+  "text": "Tick it with Victory Points: only the side with the most villages earns points. Does nothing alone.",
+  "s": "full"
+ },
+ "instantaction": {
+  "title": "Instant Action",
+  "text": "Every army starts with a full fighting force and nothing else: no bank, no income and no new bases. Fight with what you have. Meant for a new world, before you build.",
+  "s": "part"
+ },
+ "gz_winlose_randomobjectives": {
+  "title": "Random Objective",
+  "text": "Draws one way to win when the match begins, the same for everyone: Annihilate, Extermination, Destroy the Headquarters, Assassinate, Protect the Civilians, Convoy, Economic Victory, Kill Count, Control the Land, Take and Hold or Sudden Death.",
+  "s": "full"
+ },
+ "slow_build_an_empire": {
+  "title": "Build an Empire",
+  "text": "Win by building: hold 12 strategic points with 20 buildings and 12 squads for ten minutes. Enemy armies can do it too. Your progress is on the screen.",
+  "s": "full"
+ },
+ "our_hold_the_line": {
+  "title": "Hold the Line",
+  "text": "Survive five Minecraft days, about 100 minutes, with at least one building standing, and you win. The enemy only has to flatten your base once.",
+  "s": "full",
+  "tag": "new"
+ },
+ "our_attrition": {
+  "title": "Attrition",
+  "text": "Every army can lose 150 soldiers and vehicles. The army that loses more is out. Good troops, transports and retreat matter more than numbers. The count is on your screen.",
+  "s": "full",
+  "tag": "new"
+ },
+ "our_demolition": {
+  "title": "Demolition",
+  "text": "An army that loses 25 finished buildings is out, yours too. Walls don't count. The last side standing wins.",
+  "s": "full",
+  "tag": "new"
+ },
+ "survival_anywhere": {
+  "title": "Survival",
+  "text": "Ten waves from the enemy's base, each stronger than the last, with bosses in between. Outlast them and destroy the base. All enemy armies stand together against you. Works in any world; the waves come from the enemy's base. The world's difficulty sets the strength of the waves.",
+  "s": "full"
+ },
+ "survival_stronghold": {
+  "title": "Survival: Stronghold",
+  "text": "Waves on a clock that grow stronger without end, with five boss waves. The enemy fortress can be attacked at any time, and destroying it wins. All enemy armies stand together against you. Works in any world; the waves come from the enemy's base.",
+  "s": "full"
+ },
+ "survival_endless": {
+  "title": "Threat: endless siege",
+  "text": "The enemy base can't be destroyed until his strongest unit has come, after 90 minutes, and died. Adds itself to Survival.",
+  "s": "full"
+ },
+ "survival_insane_waves": {
+  "title": "Threat: strongest waves",
+  "text": "Waves at UA's highest strength, whatever the world's difficulty is. Adds itself to Survival.",
+  "s": "full"
+ },
+ "survival_blitz": {
+  "title": "Threat: less rest",
+  "text": "30% less time between the waves. Adds itself to Survival.",
+  "s": "full"
+ },
+ "survival_ambush": {
+  "title": "Threat: ambushes",
+  "text": "Every 4 minutes 4 to 8 enemy squads appear at a point between the two sides and go for the nearest base. Adds itself to Survival.",
+  "s": "full"
+ },
+ "survival_champions": {
+  "title": "Threat: champions",
+  "text": "Every 5 minutes one of the enemy's heaviest units attacks, with 50% more health. Adds itself to Survival.",
+  "s": "full"
+ },
+ "survival_titanhunt": {
+  "title": "Threat: titans",
+  "text": "From minute 6, an enemy titan attacks every 12 minutes. Killing it pays you 75 Requisition and 75 Power. Adds itself to Survival.",
+  "s": "full"
+ },
+ "vehicle_attacks": {
+  "title": "Threat: elite guard",
+  "text": "An elite guard with something heavy comes for you again and again. Adds itself to Survival.",
+  "s": "full"
+ },
+ "survival_assassinate": {
+  "title": "Task: enemy leaders",
+  "text": "Every 4 minutes an enemy leader with two squads shows himself somewhere between the bases. Killing him in time pays 50 Requisition and 50 Power. Adds itself to Survival.",
+  "s": "full"
+ },
+ "destroy_buildings": {
+  "title": "Task: enemy outposts",
+  "text": "The enemy puts up two outposts. Destroying both pays 100 Requisition and 100 Power. Adds itself to Survival.",
+  "s": "full"
+ },
+ "survival_takeandhold": {
+  "title": "Task: hold two places",
+  "text": "Two places are marked. Keep a squad at one, with no enemy near, and you get a free squad every 2 minutes. Adds itself to Survival.",
+  "s": "full"
+ },
+ "survival_laststand": {
+  "title": "Help: last stand",
+  "text": "When your Headquarters is below half health, the troops around it heal and can't die for 15 seconds. Once every 6 minutes. Adds itself to Survival.",
+  "s": "full"
+ },
+ "survival_reinforcements": {
+  "title": "Help: reinforcements",
+  "text": "A free squad every 4 minutes, elite after 20 minutes. Adds itself to Survival.",
+  "s": "full"
+ },
+ "survival_titanhelp": {
+  "title": "Help: a titan",
+  "text": "After 25 minutes you get one titan of your race. Adds itself to Survival.",
+  "s": "full"
+ },
+ "survival_warchest": {
+  "title": "Help: war chest",
+  "text": "25 Requisition and 25 Power after 4 minutes, then again every 4 minutes, 5 more each time, up to 100. Adds itself to Survival.",
+  "s": "full"
+ },
+ "wargear": {
+  "title": "Help: wargear sites",
+  "text": "Bring your commander to the marked places. Each gives a piece of wargear for free. Adds itself to Survival.",
+  "s": "part"
+ },
+ "zombieapocalypse": {
+  "title": "Zombie Apocalypse",
+  "text": "A different game: the bases, banks and income are gone. You lead a small group of survivors, and the other armies are zombies. Those they kill join them. Don't tick it for a world whose base you want to keep.",
+  "s": "part",
+  "tag": "removes your base"
+ },
+ "slow_ages_of_war": {
+  "title": "Ages of War",
+  "text": "A new tier opens on day 1, 3, 6, 10 and 15 of the match. Until then nobody can research it.",
+  "s": "full"
+ },
+ "slow_bare_start": {
+  "title": "Bare Beginnings",
+  "text": "Everyone starts with 50 Requisition and no Power.",
+  "s": "full"
+ },
+ "slow_hard_labour": {
+  "title": "Hard Labour",
+  "text": "Buildings take three times as long to put up, for everyone. Bring more than one builder.",
+  "s": "full"
+ },
+ "slow_long_drills": {
+  "title": "Long Drills",
+  "text": "Troops and vehicles take twice as long to train, for everyone.",
+  "s": "full"
+ },
+ "slow_mouths_to_feed": {
+  "title": "Mouths to Feed",
+  "text": "Every squad costs 1 Requisition a minute. Nobody starves: at zero it simply stops.",
+  "s": "full"
+ },
+ "slow_poor_land": {
+  "title": "Poor Land",
+  "text": "Points and generators pay half, for everyone.",
+  "s": "full"
+ },
+ "slow_rising_threat": {
+  "title": "Rising Threat",
+  "text": "Enemy weapons start at half strength and get 8% stronger each Minecraft day for twelve days, until they hit harder than normal.",
+  "s": "full"
+ },
+ "slow_small_warbands": {
+  "title": "Small Warbands",
+  "text": "Armies start at half their squad limit. It grows by one squad every Minecraft day, up to ten.",
+  "s": "full"
+ },
+ "zz_addon_fortress": {
+  "title": "Strong defences",
+  "text": "Turrets have twice the health and hit 30% harder, and wall buildings are half again as strong. Turrets cost 50% more.",
+  "s": "full"
+ },
+ "zz_addon_uberstructures": {
+  "title": "Tough buildings",
+  "text": "Every building has twice its health.",
+  "s": "full"
+ },
+ "zz_addon_uber_commanders": {
+  "title": "Mighty commanders",
+  "text": "Commanders have twice the health and morale, and cost twice as much.",
+  "s": "full"
+ },
+ "zz_addon_ubertitans": {
+  "title": "Mighty relic units",
+  "text": "Relic units and titans have twice the health and morale, and cost twice as much.",
+  "s": "full"
+ },
+ "zz_addon_titanwars": {
+  "title": "Titan Wars",
+  "text": "Twice the room for relics, which grow 10% faster, so titans come sooner. Orks need half the Orks for theirs. Comes on top of the world option for the relic limit.",
+  "s": "full"
+ },
+ "zz_addon_titanwarsinfinite": {
+  "title": "Titan Wars: no limit",
+  "text": "Practically no limit on relics, and they grow half again as fast. Ork titans need no Orks.",
+  "s": "full",
+  "tag": "can lag"
+ },
+ "zz_addon_legiotitanicus": {
+  "title": "Legio Titanicus",
+  "text": "Unlocks the biggest titans, such as the Imperator, that are normally forbidden. They still cost their relics, so tick Titan Wars as well.",
+  "s": "full"
+ },
+ "yy_enableherowargear": {
+  "title": "Free wargear",
+  "text": "Every commander gets one piece of his wargear for free every 45 seconds, yours and theirs.",
+  "s": "full"
+ },
+ "yy_heroes": {
+  "title": "Heroes",
+  "text": "Squads gain experience by fighting and get stronger with it.",
+  "s": "part"
+ },
+ "zz_addon_autoreinforce": {
+  "title": "Automatic reinforcement",
+  "text": "Squads fill up their ranks by themselves, one soldier every 2 seconds, as long as their morale holds. Each costs UA's price in Requisition and Power, and nobody comes when you can't pay. The world option Free reinforcements makes them free. For every army.",
+  "s": "full"
+ },
+ "zz_addon_fallbackmod": {
+  "title": "Broken troops fall back",
+  "text": "Squads whose morale breaks run to the nearest point their army holds.",
+  "s": "full"
+ },
+ "yy_surrendermonkeys": {
+  "title": "Surrender",
+  "text": "Broken troops with enemies all around them give up after about 10 seconds.",
+  "s": "part"
+ },
+ "yy_detection": {
+  "title": "Detection",
+  "text": "Listening posts and most leaders can see hidden units, most infantry only from very close.",
+  "s": "full"
+ },
+ "yy_boobytraps": {
+  "title": "Minefields",
+  "text": "Hidden minefields lie across the land between the armies. Whoever steps on one is blown up, you too.",
+  "s": "part"
+ },
+ "zz_addon_nofog": {
+  "title": "Charted world",
+  "text": "The whole war map counts as explored, so orbital strikes, drop pods and marching orders reach anywhere from the start.",
+  "s": "full"
+ },
+ "gametimer": {
+  "title": "Match clock",
+  "text": "Shows how long the match has lasted.",
+  "s": "full"
+ },
+ "zzz_musicaddon_race_themed_music": {
+  "title": "Music of your race",
+  "text": "The music in the game is that of the race you play.",
+  "s": "full"
+ },
+ "our_night_terrors": {
+  "title": "Night Terrors",
+  "text": "At night enemy weapons hit 50% harder, by day 25% softer. Attack in the sun, hold in the dark.",
+  "s": "full",
+  "tag": "new"
+ },
+ "our_field_manual": {
+  "title": "Field manual",
+  "text": "A short tip about this mod every four minutes.",
+  "s": "full",
+  "tag": "new"
+ },
+ "yy_handout": {
+  "title": "Handouts",
+  "text": "Every army gets 5 Requisition and 5 Power every 20 seconds.",
+  "s": "full"
+ },
+ "yy_handouthighbonanza": {
+  "title": "Big handouts",
+  "text": "Every army gets 25 Requisition and 25 Power every 20 seconds.",
+  "s": "full"
+ },
+ "zzz_incomes_richresources": {
+  "title": "Rich start",
+  "text": "Every army starts with 5,000 Requisition and 5,000 Power.",
+  "s": "full"
+ },
+ "zzz_incomes_resources_rates": {
+  "title": "Growing income",
+  "text": "Income doubles after 10 minutes, then grows by one more step every 10 minutes, up to 5x at 40 minutes. For everyone.",
+  "s": "full"
+ },
+ "zz_addon_scarce_resources": {
+  "title": "Scarce resources",
+  "text": "Every army starts with 20 Requisition and 3 Power, and all income is halved.",
+  "s": "full"
+ },
+ "yy_resourcedrain": {
+  "title": "Drying land",
+  "text": "Income shrinks as the match goes on, for everyone. The level is on your screen.",
+  "s": "full"
+ },
+ "our_bounty": {
+  "title": "Bounty",
+  "text": "Every kill pays its army 1 Requisition at once.",
+  "s": "full",
+  "tag": "new"
+ },
+ "our_underdog": {
+  "title": "Underdog",
+  "text": "The army with the fewest strategic points earns 50% more, until another one is last. Checked every minute.",
+  "s": "full",
+  "tag": "new"
+ },
+ "zzz_restrict_vehicles": {
+  "title": "No vehicles",
+  "text": "Nobody can make vehicles, except relic units. For every army.",
+  "s": "full"
+ },
+ "yy_notanks": {
+  "title": "No heavy tanks",
+  "text": "Nobody can make heavy tanks. For every army.",
+  "s": "full"
+ },
+ "yy_nowalkers": {
+  "title": "No walkers",
+  "text": "Nobody can make walkers, such as Dreadnoughts. For every army.",
+  "s": "full"
+ },
+ "yy_notransports": {
+  "title": "No transports",
+  "text": "Nobody can make transport vehicles. For every army.",
+  "s": "full"
+ },
+ "yy_noarty": {
+  "title": "No artillery",
+  "text": "Nobody can make artillery. For every army.",
+  "s": "full"
+ },
+ "zzz_restrict_aircraft": {
+  "title": "No aircraft",
+  "text": "Nobody can make aircraft, transports and titans that fly included.",
+  "s": "full"
+ },
+ "zzz_restrict_commanders": {
+  "title": "No commanders",
+  "text": "Nobody can train commanders. A commander you play yourself stays.",
+  "s": "full"
+ },
+ "zzz_restrict_commanders_wargear": {
+  "title": "No wargear",
+  "text": "Nobody can buy hero levels or wargear.",
+  "s": "full"
+ },
+ "zzz_restrict_grenades": {
+  "title": "No grenades",
+  "text": "Nobody can use grenades.",
+  "s": "full"
+ },
+ "zzz_restrict_basedefenses": {
+  "title": "No turrets",
+  "text": "Nobody can build turrets or wall buildings. Walls made of blocks are still allowed.",
+  "s": "full"
+ },
+ "zzz_restrict_relic": {
+  "title": "No relic units",
+  "text": "Nobody can make relic units or titans.",
+  "s": "full"
+ },
+ "zzz_restrict_relic_titan": {
+  "title": "No titans",
+  "text": "Nobody can make titans. Other relic units are allowed.",
+  "s": "full"
+ },
+ "zzz_restrict_superstructures": {
+  "title": "No game enders",
+  "text": "Nobody can build the last great buildings of each race.",
+  "s": "full"
+ },
+ "zzz_restrict_ai_relic": {
+  "title": "Enemies: no relic units",
+  "text": "Computer armies can't make relic units or titans. You can.",
+  "s": "full"
+ },
+ "zzz_restrict_ai_relic_titan": {
+  "title": "Enemies: no titans",
+  "text": "Computer armies can't make titans. You can.",
+  "s": "full"
+ },
+ "zzz_restrict_ai_superstructures": {
+  "title": "Enemies: no game enders",
+  "text": "Computer armies can't build the last great buildings of their race. You can.",
+  "s": "full"
+ },
+ "yy_restrict_t2": {
+  "title": "No tiers at all",
+  "text": "Nobody can go up a tier. The whole war is fought with what the first Headquarters gives.",
+  "s": "full"
+ },
+ "zzz_restrict_tieriii": {
+  "title": "Stop at Tier II",
+  "text": "Nobody gets further than Tier II.",
+  "s": "full"
+ },
+ "zzz_restrict_tieriv": {
+  "title": "Stop at Tier III",
+  "text": "Nobody gets further than Tier III.",
+  "s": "full"
+ },
+ "zzz_restrict_tierv": {
+  "title": "Stop at Tier IV",
+  "text": "Nobody gets further than Tier IV.",
+  "s": "full"
+ },
+ "aa_addon_aitrashtalk": {
+  "title": "Trash talk",
+  "text": "Enemy commanders taunt you in the Minecraft chat when they win, lose or get bored. Changes nothing else. With a language model on, they also write lines of their own.",
+  "s": "full"
+ },
+ "zzz_dev_ai_disable": {
+  "title": "Sleeping enemies",
+  "text": "Enemy armies do nothing at all. For building in peace or trying things out.",
+  "s": "full"
+ },
+ "zzz_dev_limitless_resources": {
+  "title": "Endless resources",
+  "text": "Every bank, theirs included, is kept full at 50,000 Requisition and 50,000 Power.",
+  "s": "full"
+ },
+ "zzz_dev_instant": {
+  "title": "Instant everything",
+  "text": "Buildings, research and training are done at once, for everyone.",
+  "s": "full"
+ },
+ "zzz_dev_lategametest": {
+  "title": "Late game",
+  "text": "Training and research 60% faster, income 50% higher, three times the room for relics. For seeing the big units sooner.",
+  "s": "full"
+ },
+ "zz_addon_armyincrease_1": {
+  "hide": "The two army limit sliders in the world options do this."
+ },
+ "zz_addon_armyincrease_2": {
+  "hide": "The two army limit sliders in the world options do this."
+ },
+ "zz_addon_armyincrease_5": {
+  "hide": "The two army limit sliders in the world options do this."
+ },
+ "zz_addon_armydecrease_1": {
+  "hide": "The two army limit sliders in the world options do this."
+ },
+ "zz_addon_armydecrease_1_ai": {
+  "hide": "The two army limit sliders in the world options do this."
+ },
+ "zz_addon_corehard": {
+  "hide": "The toughness sliders in the world options do this."
+ },
+ "zz_addon_coreextreme": {
+  "hide": "The toughness sliders in the world options do this."
+ },
+ "zz_addon_coresoft": {
+  "hide": "The toughness sliders in the world options do this."
+ },
+ "zz_addon_speedrabbit": {
+  "hide": "The building, research and training sliders in the world options do this."
+ },
+ "zz_addon_fastabils": {
+  "hide": "The cooldown slider in the world options does this."
+ },
+ "strategicobjectivemodiv": {
+  "hide": "Made for one of UA's own maps, which don't exist in Minecraft."
+ },
+ "strategicobjectivemodivv2": {
+  "hide": "Made for one of UA's own maps, which don't exist in Minecraft."
+ },
+ "strategicobjectivemodivv3": {
+  "hide": "Made for one of UA's own maps, which don't exist in Minecraft."
+ },
+ "commanders": {
+  "hide": "Needs armies that change hands, which this mod can't do."
+ },
+ "victorypoints0250": {
+  "hide": "One of five sizes of the same rule. 500 and 2,000 stay."
+ },
+ "victorypoints1000": {
+  "hide": "One of five sizes of the same rule. 500 and 2,000 stay."
+ },
+ "victorypointsscaled": {
+  "hide": "One of five sizes of the same rule. 500 and 2,000 stay."
+ },
+ "zz_addon_armyincrease_3": {
+  "hide": "Between 2x and 5x."
+ },
+ "zz_addon_armyincrease_4": {
+  "hide": "Between 2x and 5x."
+ },
+ "zz_addon_armydecrease_2": {
+  "hide": "Nearly the same as half."
+ },
+ "zz_addon_armydecrease_2_ai": {
+  "hide": "Nearly the same as half."
+ },
+ "zz_addon_coremedium": {
+  "hide": "Between Softcore and Hardcore."
+ },
+ "zz_addon_speedturtle": {
+  "hide": "The world option Pace of the war does this, and better."
+ },
+ "zz_addon_speedsnail": {
+  "hide": "The world option Pace of the war does this, and better."
+ },
+ "zz_addon_titanwarsextreme": {
+  "hide": "The world option for the relic limit does this."
+ },
+ "zz_addon_titanwarsreduced": {
+  "hide": "The world option for the relic limit does this."
+ },
+ "zz_addon_autoabilities": {
+  "hide": "Troops always use their abilities by themselves here."
+ },
+ "yy_fallbackbuttonmod": {
+  "hide": "The army panel has Back to base."
+ },
+ "yy_autobuild": {
+  "hide": "Instant everything does this."
+ },
+ "yy_hybridservitors": {
+  "hide": "Builders can't build another race's buildings here."
+ },
+ "zz_match_telemetry": {
+  "hide": "A log for UA's developers."
+ },
+ "zz_addon_nuclear_war": {
+  "hide": "The game enders' weapons don't fire yet."
+ },
+ "yy_spawncappers": {
+  "hide": "UA's own list for it is empty."
+ },
+ "yy_supportmod": {
+  "hide": "Its files are missing from UA."
+ },
+ "zz_addon_tips": {
+  "hide": "UA's tips are about Dawn of War's own controls. Field manual replaces it."
+ },
+ "yy_handouthigh": {
+  "hide": "Between the two others."
+ },
+ "zzz_incomes_scarceresources": {
+  "hide": "Scarce resources does this and more."
+ },
+ "zzz_restrict_landmines": {
+  "hide": "Nobody can lay mines here anyway."
+ },
+ "zzz_ai_addon_ai_donations": {
+  "hide": "Allies already share, see the world option Allies help you."
+ },
+ "zzz_aimapdb": {
+  "hide": "Notes about UA's own maps."
+ },
+ "custom_ai_difficulty": {
+  "hide": "The world option Enemy income does this."
+ },
+ "zzzzz_apex_off": {
+  "hide": "The world option Enemy commander does this."
+ },
+ "aidiff_6_apex_director": {
+  "hide": "Same."
+ },
+ "zzz_dev_sandbox": {
+  "hide": "You can't switch to another army here."
+ }
+}

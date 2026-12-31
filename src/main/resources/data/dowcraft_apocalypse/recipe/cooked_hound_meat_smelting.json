@@ -1,0 +1,12 @@
+{
+ "type": "minecraft:smelting",
+ "category": "food",
+ "ingredient": {
+  "item": "dowcraft:hound_meat"
+ },
+ "result": {
+  "id": "dowcraft_apocalypse:cooked_hound_meat"
+ },
+ "experience": 0.35,
+ "cookingtime": 200
+}

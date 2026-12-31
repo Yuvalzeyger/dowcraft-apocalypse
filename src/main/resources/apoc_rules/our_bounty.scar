@@ -1,0 +1,28 @@
+import("ScarUtil.scar")
+import("WXPScarUtil.scar")
+import("WCUtil.scar")
+
+local function each(f)
+	for i = 0, World_GetPlayerCount() - 1 do f(World_GetPlayerAt(i)) end
+end
+
+local function show(id, s)
+	if WinWarning_Exists(id) then WinWarning_SetText(id, s) else WinWarning_Add(id, "", s) end
+end
+
+-- 20 of UA's requisition are one of ours
+our_bounty_seen = {}
+
+function our_bounty_pay()
+	each(function(p)
+		local id = Player_GetID(p)
+		local n = Stats_PlayerUnitsKilled(id)
+		local new = n - (our_bounty_seen[id] or n)
+		our_bounty_seen[id] = n
+		if new > 0 then Player_AddResource(p, RT_Requisition, new * 20) end
+	end)
+end
+
+function our_bounty_setup() Rule_AddInterval(our_bounty_pay, 2) end
+
+Scar_AddInit(our_bounty_setup)

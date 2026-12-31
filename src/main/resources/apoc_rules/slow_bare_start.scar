@@ -1,0 +1,27 @@
+import("ScarUtil.scar")
+import("WXPScarUtil.scar")
+import("WCUtil.scar")
+
+local function each(f)
+	for i = 0, World_GetPlayerCount() - 1 do f(World_GetPlayerAt(i)) end
+end
+
+local function change(p, name, how, value)
+	local m = Modifier_Create(MAT_Player, name, how, false, value, "")
+	pcall(Modifier_ApplyToPlayer, m, p)
+	Modifier_Destroy(m)
+end
+
+-- a Minecraft day
+slow_bare_start_DAY = 1200
+
+function slow_bare_start_go()
+	each(function(p)
+		Player_SetResource(p, RT_Requisition, 1000)
+		Player_SetResource(p, RT_Power, 0)
+	end)
+end
+
+function slow_bare_start_setup() Rule_AddOneShot(slow_bare_start_go, 0.5) end
+
+Scar_AddInit(slow_bare_start_setup)

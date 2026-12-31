@@ -1,0 +1,47 @@
+import("ScarUtil.scar")
+import("WXPScarUtil.scar")
+import("WCUtil.scar")
+
+local function each(f)
+	for i = 0, World_GetPlayerCount() - 1 do f(World_GetPlayerAt(i)) end
+end
+
+local function change(p, name, how, value)
+	local m = Modifier_Create(MAT_Player, name, how, false, value, "")
+	pcall(Modifier_ApplyToPlayer, m, p)
+	Modifier_Destroy(m)
+end
+
+-- a Minecraft day
+slow_build_an_empire_DAY = 1200
+
+slow_build_an_empire_held = {}
+
+function slow_build_an_empire_check()
+	each(function(p)
+		local id = Player_GetID(p)
+		local held = slow_build_an_empire_held[id] or 0
+		local land, homes, men = Player_GetNumStrategicPoints(p), Player_GetBuildingSpawnedCount(p), Player_GetSquadCount(p)
+		if Player_IsAlive(p) and land >= 12 and homes >= 20 and men >= 12 then
+			if held == 0 then EventCue_DoEvent("", "", "An empire rises", "Hold it for ten minutes to win.") end
+			held = held + 10
+		else
+			held = 0
+		end
+		slow_build_an_empire_held[id] = held
+		if Player_IsHuman(p) then
+			local s = "Empire: " .. land .. "/12 points, " .. homes .. "/20 buildings, " .. men .. "/12 squads"
+			if held > 0 then s = "Your empire must stand for " .. math.ceil((600 - held) / 60) .. " more min" end
+			if WinWarning_Exists("slow_empire") then WinWarning_SetText("slow_empire", s) else WinWarning_Add("slow_empire", "", s) end
+		end
+		if held >= 600 then
+			Rule_Remove(slow_build_an_empire_check)
+			World_SetTeamWin(p, "slow_build_an_empire")
+			World_SetGameOver()
+		end
+	end)
+end
+
+function slow_build_an_empire_setup() Rule_AddInterval(slow_build_an_empire_check, 10) end
+
+Scar_AddInit(slow_build_an_empire_setup)

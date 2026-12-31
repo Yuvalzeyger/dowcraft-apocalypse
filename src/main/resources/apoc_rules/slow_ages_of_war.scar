@@ -1,0 +1,37 @@
+import("ScarUtil.scar")
+import("WXPScarUtil.scar")
+import("WCUtil.scar")
+
+local function each(f)
+	for i = 0, World_GetPlayerCount() - 1 do f(World_GetPlayerAt(i)) end
+end
+
+local function change(p, name, how, value)
+	local m = Modifier_Create(MAT_Player, name, how, false, value, "")
+	pcall(Modifier_ApplyToPlayer, m, p)
+	Modifier_Destroy(m)
+end
+
+-- a Minecraft day
+slow_ages_of_war_DAY = 1200
+
+slow_ages_of_war_days = {[2] = 1, [3] = 3, [4] = 6, [5] = 10, [6] = 15}
+slow_ages_of_war_name = {[2] = "I", [3] = "II", [4] = "III", [5] = "IV", [6] = "V"}
+slow_ages_of_war_next = 2
+
+function slow_ages_of_war_check()
+	while slow_ages_of_war_next <= 6 and World_GetGameTime() >= slow_ages_of_war_days[slow_ages_of_war_next] * slow_ages_of_war_DAY do
+		local t = slow_ages_of_war_next
+		each(function(p) Player_UnRestrictAddOn(p, "slow_tier_" .. t) end)
+		EventCue_DoEvent("", "", "A new age of war", "Tier " .. slow_ages_of_war_name[t] .. " can now be researched.")
+		slow_ages_of_war_next = t + 1
+	end
+	if slow_ages_of_war_next > 6 then Rule_Remove(slow_ages_of_war_check) end
+end
+
+function slow_ages_of_war_setup()
+	for t = 2, 6 do each(function(p) Player_RestrictAddOn(p, "slow_tier_" .. t) end) end
+	Rule_AddInterval(slow_ages_of_war_check, 5)
+end
+
+Scar_AddInit(slow_ages_of_war_setup)

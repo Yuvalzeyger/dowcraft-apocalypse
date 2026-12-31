@@ -1,0 +1,28 @@
+import("ScarUtil.scar")
+import("WXPScarUtil.scar")
+import("WCUtil.scar")
+
+local function each(f)
+	for i = 0, World_GetPlayerCount() - 1 do f(World_GetPlayerAt(i)) end
+end
+
+local function change(p, name, how, value)
+	local m = Modifier_Create(MAT_Player, name, how, false, value, "")
+	pcall(Modifier_ApplyToPlayer, m, p)
+	Modifier_Destroy(m)
+end
+
+-- a Minecraft day
+slow_poor_land_DAY = 1200
+
+function slow_poor_land_go()
+	each(function(p)
+		change(p, "income_requisition_player_modifier", MUT_Multiplication, 0.5)
+		change(p, "income_power_player_modifier", MUT_Multiplication, 0.5)
+		change(p, "income_faith_player_modifier", MUT_Multiplication, 0.5)
+	end)
+end
+
+function slow_poor_land_setup() Rule_AddOneShot(slow_poor_land_go, 1) end
+
+Scar_AddInit(slow_poor_land_setup)

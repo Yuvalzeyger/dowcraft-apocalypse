@@ -1,0 +1,28 @@
+import("ScarUtil.scar")
+import("WXPScarUtil.scar")
+import("WCUtil.scar")
+
+local function each(f)
+	for i = 0, World_GetPlayerCount() - 1 do f(World_GetPlayerAt(i)) end
+end
+
+local function change(p, name, how, value)
+	local m = Modifier_Create(MAT_Player, name, how, false, value, "")
+	pcall(Modifier_ApplyToPlayer, m, p)
+	Modifier_Destroy(m)
+end
+
+-- a Minecraft day
+slow_mouths_to_feed_DAY = 1200
+
+function slow_mouths_to_feed_pay()
+	each(function(p)
+		local have = Player_GetResource(p, RT_Requisition)
+		local due = Player_GetSquadCount(p) * 20
+		if due > 0 and have > 0 then Player_SetResource(p, RT_Requisition, math.max(0, have - due)) end
+	end)
+end
+
+function slow_mouths_to_feed_setup() Rule_AddInterval(slow_mouths_to_feed_pay, 60) end
+
+Scar_AddInit(slow_mouths_to_feed_setup)

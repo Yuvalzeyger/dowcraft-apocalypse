@@ -1,0 +1,15 @@
+{
+ "replace": false,
+ "values": [
+  "dowcraft_apocalypse:master_crafted",
+  "dowcraft_apocalypse:suppressing_fire",
+  "dowcraft_apocalypse:sanctified",
+  "dowcraft_apocalypse:blood_tithe",
+  "dowcraft_apocalypse:more_dakka",
+  "dowcraft_apocalypse:gauss_flaying",
+  "dowcraft_apocalypse:fateful_strike",
+  "dowcraft_apocalypse:agony",
+  "dowcraft_apocalypse:markerlight",
+  "dowcraft_apocalypse:bio_toxin"
+ ]
+}

@@ -1,0 +1,32 @@
+import("ScarUtil.scar")
+import("WXPScarUtil.scar")
+import("WCUtil.scar")
+
+local function each(f)
+	for i = 0, World_GetPlayerCount() - 1 do f(World_GetPlayerAt(i)) end
+end
+
+local function show(id, s)
+	if WinWarning_Exists(id) then WinWarning_SetText(id, s) else WinWarning_Add(id, "", s) end
+end
+
+our_demolition_MAX = 25
+
+function our_demolition_check()
+	local fell = false
+	each(function(p)
+		if Player_IsAlive(p) then
+			local lost = Stats_PlayerStructuresLost(Player_GetID(p))
+			if Player_IsHuman(p) then show("our_demolition", "Buildings lost: " .. lost .. " of " .. our_demolition_MAX) end
+			if lost >= our_demolition_MAX then
+				Player_Kill(p)
+				fell = true
+			end
+		end
+	end)
+	if fell then Util_CheckOneTeamLeft("our_demolition") end
+end
+
+function our_demolition_setup() Rule_AddInterval(our_demolition_check, 2) end
+
+Scar_AddInit(our_demolition_setup)

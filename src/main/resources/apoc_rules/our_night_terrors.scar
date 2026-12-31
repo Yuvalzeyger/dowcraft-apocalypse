@@ -1,0 +1,40 @@
+import("ScarUtil.scar")
+import("WXPScarUtil.scar")
+import("WCUtil.scar")
+
+local function each(f)
+	for i = 0, World_GetPlayerCount() - 1 do f(World_GetPlayerAt(i)) end
+end
+
+local function show(id, s)
+	if WinWarning_Exists(id) then WinWarning_SetText(id, s) else WinWarning_Add(id, "", s) end
+end
+
+our_night_terrors_now = -1
+our_night_terrors_mods = {}
+
+function our_night_terrors_check()
+	local night = World_IsNight()
+	if night == our_night_terrors_now then return end
+	local first = our_night_terrors_now == -1
+	our_night_terrors_now = night
+	for i = 1, table.getn(our_night_terrors_mods) do Modifier_Remove(our_night_terrors_mods[i]) end
+	our_night_terrors_mods = {}
+	local much = 0.75
+	if night then much = 1.5 end
+	each(function(p)
+		if Player_IsHuman(p) == false then
+			for i, name in ipairs({ "min_damage_weapon_modifier", "max_damage_weapon_modifier" }) do
+				local m = Modifier_Create(MAT_Player, name, MUT_Multiplication, false, much, "")
+				table.insert(our_night_terrors_mods, Modifier_ApplyToPlayer(m, p))
+				Modifier_Destroy(m)
+			end
+		end
+	end)
+	if night then EventCue_DoEvent("", "", "Night falls", "Enemy weapons hit 50% harder until morning.")
+	elseif first == false then EventCue_DoEvent("", "", "The sun is up", "Enemy weapons are 25% weaker by day.") end
+end
+
+function our_night_terrors_setup() Rule_AddInterval(our_night_terrors_check, 5) end
+
+Scar_AddInit(our_night_terrors_setup)

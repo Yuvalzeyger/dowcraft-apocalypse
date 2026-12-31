@@ -1,0 +1,16 @@
+slow_bare_start
+slow_poor_land
+slow_hard_labour
+slow_long_drills
+slow_small_warbands
+slow_mouths_to_feed
+slow_ages_of_war
+slow_rising_threat
+slow_build_an_empire
+our_hold_the_line
+our_attrition
+our_demolition
+our_bounty
+our_underdog
+our_night_terrors
+our_field_manual

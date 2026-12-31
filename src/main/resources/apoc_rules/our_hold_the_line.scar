@@ -1,0 +1,34 @@
+import("ScarUtil.scar")
+import("WXPScarUtil.scar")
+import("WCUtil.scar")
+
+local function each(f)
+	for i = 0, World_GetPlayerCount() - 1 do f(World_GetPlayerAt(i)) end
+end
+
+local function show(id, s)
+	if WinWarning_Exists(id) then WinWarning_SetText(id, s) else WinWarning_Add(id, "", s) end
+end
+
+our_hold_the_line_END = 5 * 1200
+
+function our_hold_the_line_check()
+	local left = our_hold_the_line_END - World_GetGameTime()
+	show("our_hold", "Hold the line: " .. math.max(0, math.ceil(left / 60)) .. " min to go")
+	each(function(p)
+		if Player_IsHuman(p) and Player_IsAlive(p) then
+			if Player_GetBuildingSpawnedCount(p) == 0 then
+				Player_Kill(p)
+				Util_CheckOneTeamLeft("our_hold_the_line")
+			elseif left <= 0 then
+				Rule_Remove(our_hold_the_line_check)
+				World_SetTeamWin(p, "our_hold_the_line")
+				World_SetGameOver()
+			end
+		end
+	end)
+end
+
+function our_hold_the_line_setup() Rule_AddInterval(our_hold_the_line_check, 5) end
+
+Scar_AddInit(our_hold_the_line_setup)

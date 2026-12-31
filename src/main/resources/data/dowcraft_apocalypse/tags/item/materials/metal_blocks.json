@@ -1,0 +1,13 @@
+{
+ "values": [
+  "minecraft:iron_block",
+  "minecraft:copper_block",
+  "minecraft:exposed_copper",
+  "minecraft:weathered_copper",
+  "minecraft:oxidized_copper",
+  "minecraft:waxed_copper_block",
+  "minecraft:cut_copper",
+  "minecraft:raw_iron_block",
+  "minecraft:raw_copper_block"
+ ]
+}

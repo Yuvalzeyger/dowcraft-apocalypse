@@ -1,0 +1,909 @@
+{
+ "about": "Practice matches between the armies, made before release.",
+ "characters": {
+  "necrons": [
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 1.164,
+    "matches": 6
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 1.242,
+    "matches": 6
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 1.238,
+    "matches": 6
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 1.295,
+    "matches": 6
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 1.43,
+    "matches": 6
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 1.342,
+    "matches": 6
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 1.561,
+    "matches": 6
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 1.111,
+    "matches": 6
+   }
+  ],
+  "chaos": [
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 0.995,
+    "matches": 6
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 1.015,
+    "matches": 6
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 0.983,
+    "matches": 1
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 0.986,
+    "matches": 6
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 1.0,
+    "matches": 6
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 1.053,
+    "matches": 6
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 1.015,
+    "matches": 6
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 0.927,
+    "matches": 5
+   }
+  ],
+  "tyranids": [
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 0.719,
+    "matches": 1
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 1.037,
+    "matches": 6
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 0.934,
+    "matches": 6
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 1.085,
+    "matches": 6
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 1.13,
+    "matches": 6
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 1.017,
+    "matches": 6
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 1.087,
+    "matches": 6
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 1.06,
+    "matches": 6
+   }
+  ],
+  "guard": [
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 0.969,
+    "matches": 6
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 0.995,
+    "matches": 6
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 0.972,
+    "matches": 6
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 0.967,
+    "matches": 1
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 0.961,
+    "matches": 6
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 0.962,
+    "matches": 6
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 0.968,
+    "matches": 6
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 1.058,
+    "matches": 6
+   }
+  ],
+  "daemons": [
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 0.983,
+    "matches": 6
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 0.976,
+    "matches": 1
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 1.065,
+    "matches": 6
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 1.055,
+    "matches": 6
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 0.984,
+    "matches": 5
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 1.057,
+    "matches": 6
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 0.976,
+    "matches": 6
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 0.813,
+    "matches": 4
+   }
+  ],
+  "dark_eldar": [
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 0.959,
+    "matches": 6
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 0.954,
+    "matches": 6
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 0.972,
+    "matches": 1
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 0.962,
+    "matches": 6
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 0.981,
+    "matches": 6
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 1.058,
+    "matches": 6
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 0.971,
+    "matches": 6
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 0.731,
+    "matches": 4
+   }
+  ],
+  "tau": [
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 0.528,
+    "matches": 1
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 0.52,
+    "matches": 1
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 0.513,
+    "matches": 1
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 0.506,
+    "matches": 1
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 0.498,
+    "matches": 1
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 0.49,
+    "matches": 1
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 0.482,
+    "matches": 1
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 0.815,
+    "matches": 2
+   }
+  ],
+  "sisters": [
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 0.586,
+    "matches": 1
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 0.581,
+    "matches": 1
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 0.576,
+    "matches": 1
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 0.571,
+    "matches": 1
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 0.563,
+    "matches": 1
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 0.555,
+    "matches": 1
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 0.998,
+    "matches": 6
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 0.818,
+    "matches": 6
+   }
+  ],
+  "inquisition": [
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 1.084,
+    "matches": 6
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 1.097,
+    "matches": 6
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 1.089,
+    "matches": 6
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 0.772,
+    "matches": 2
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 0.776,
+    "matches": 2
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 1.249,
+    "matches": 6
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 0.99,
+    "matches": 6
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 0.791,
+    "matches": 4
+   }
+  ],
+  "orks": [
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 0.977,
+    "matches": 6
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 1.016,
+    "matches": 6
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 1.005,
+    "matches": 1
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 1.008,
+    "matches": 6
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 0.994,
+    "matches": 6
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 0.974,
+    "matches": 6
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 0.969,
+    "matches": 6
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 0.884,
+    "matches": 6
+   }
+  ],
+  "eldar": [
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 1.001,
+    "matches": 6
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 1.024,
+    "matches": 6
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 0.99,
+    "matches": 6
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 1.061,
+    "matches": 6
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 0.987,
+    "matches": 6
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 1.069,
+    "matches": 6
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 1.099,
+    "matches": 5
+   },
+   {
+    "bold": 1.0,
+    "greedy": 1.0,
+    "sly": 1.0,
+    "patient": 1.0,
+    "tanks": 1.0,
+    "builder": 1.0,
+    "score": 0.876,
+    "matches": 6
+   }
+  ]
+ },
+ "tricks": {},
+ "notes": {}
+}

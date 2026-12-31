@@ -1,0 +1,37 @@
+import("ScarUtil.scar")
+import("WXPScarUtil.scar")
+import("WCUtil.scar")
+
+local function each(f)
+	for i = 0, World_GetPlayerCount() - 1 do f(World_GetPlayerAt(i)) end
+end
+
+local function show(id, s)
+	if WinWarning_Exists(id) then WinWarning_SetText(id, s) else WinWarning_Add(id, "", s) end
+end
+
+our_field_manual_TIPS = {
+	"Press J for the army panel: every squad, orders, alliances, trade and your commanders.",
+	"Press K for the tech tree. Each research belongs to a building of its own.",
+	"Press B for builder plans: walls, houses, farms, or a building you copy.",
+	"Sneak and right-click your own transport to swap squad spaces for chests.",
+	"A listening post on a village's point turns it into your Village Post. Right-click it to choose what the village does.",
+	"Damaged buildings and walls are mended by builders who have nothing else to do.",
+	"Champions roam the land. Killing one can earn you an Honour: a free hero level or piece of wargear.",
+	"Rhinos and Land Raiders flood when the water is deeper than they are tall. Chimeras swim.",
+	"Titans and relic vehicles flatten trees and hills. Tanks and artillery break walls, bolters don't.",
+	"Ring a village's bell to send it supplies. At 70 goodwill it joins you without a shot.",
+	"Press H near your Headquarters to travel to another one, with the troops around you.",
+	"Troops whose morale breaks run faster but hardly hit anything. Pull them back.",
+}
+our_field_manual_at = 0
+
+function our_field_manual_tip()
+	our_field_manual_at = our_field_manual_at + 1
+	if our_field_manual_at > table.getn(our_field_manual_TIPS) then our_field_manual_at = 1 end
+	EventCue_DoEvent("", "", "Field manual", our_field_manual_TIPS[our_field_manual_at])
+end
+
+function our_field_manual_setup() Rule_AddInterval(our_field_manual_tip, 240) end
+
+Scar_AddInit(our_field_manual_setup)

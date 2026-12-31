@@ -1,0 +1,40 @@
+import("ScarUtil.scar")
+import("WXPScarUtil.scar")
+import("WCUtil.scar")
+
+local function each(f)
+	for i = 0, World_GetPlayerCount() - 1 do f(World_GetPlayerAt(i)) end
+end
+
+local function show(id, s)
+	if WinWarning_Exists(id) then WinWarning_SetText(id, s) else WinWarning_Add(id, "", s) end
+end
+
+our_underdog_now = -1
+our_underdog_mods = {}
+
+function our_underdog_check()
+	local least, who = 100000, -1
+	each(function(p)
+		local n = Player_GetNumStrategicPoints(p)
+		if Player_IsAlive(p) and n < least then least = n; who = Player_GetID(p) end
+	end)
+	if who == our_underdog_now then return end
+	for i = 1, table.getn(our_underdog_mods) do Modifier_Remove(our_underdog_mods[i]) end
+	our_underdog_mods = {}
+	our_underdog_now = who
+	each(function(p)
+		if Player_GetID(p) == who then
+			for i, name in ipairs({ "income_requisition_player_modifier", "income_power_player_modifier" }) do
+				local m = Modifier_Create(MAT_Player, name, MUT_Multiplication, false, 1.5, "")
+				table.insert(our_underdog_mods, Modifier_ApplyToPlayer(m, p))
+				Modifier_Destroy(m)
+			end
+			if Player_IsHuman(p) then EventCue_DoEvent("", "", "Underdog", "You hold the least land, so you earn 50% more for now.") end
+		end
+	end)
+end
+
+function our_underdog_setup() Rule_AddInterval(our_underdog_check, 60) end
+
+Scar_AddInit(our_underdog_setup)

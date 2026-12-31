@@ -1,0 +1,33 @@
+{
+ "description": {
+  "translate": "enchantment.dowcraft_apocalypse.master_crafted"
+ },
+ "supported_items": [
+  "dowcraft_apocalypse:arms_space_marines",
+  "dowcraft_apocalypse:arms_chaos",
+  "dowcraft_apocalypse:arms_orks",
+  "dowcraft_apocalypse:arms_eldar",
+  "dowcraft_apocalypse:arms_guard",
+  "dowcraft_apocalypse:arms_necrons",
+  "dowcraft_apocalypse:arms_tau",
+  "dowcraft_apocalypse:arms_sisters",
+  "dowcraft_apocalypse:arms_dark_eldar",
+  "dowcraft_apocalypse:arms_tyranids",
+  "dowcraft_apocalypse:arms_daemons",
+  "dowcraft_apocalypse:arms_inquisition"
+ ],
+ "weight": 10,
+ "max_level": 5,
+ "min_cost": {
+  "base": 4,
+  "per_level_above_first": 9
+ },
+ "max_cost": {
+  "base": 34,
+  "per_level_above_first": 9
+ },
+ "anvil_cost": 2,
+ "slots": [
+  "mainhand"
+ ]
+}

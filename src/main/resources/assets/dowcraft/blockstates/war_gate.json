@@ -1,0 +1,76 @@
+{
+ "variants": {
+  "faction=0": {
+   "model": "dowcraft:block/wall/space_marines_gate"
+  },
+  "faction=1": {
+   "model": "dowcraft:block/wall/chaos_gate"
+  },
+  "faction=2": {
+   "model": "dowcraft:block/wall/orks_gate"
+  },
+  "faction=3": {
+   "model": "dowcraft:block/wall/eldar_gate"
+  },
+  "faction=4": {
+   "model": "dowcraft:block/wall/guard_gate"
+  },
+  "faction=5": {
+   "model": "dowcraft:block/wall/necrons_gate"
+  },
+  "faction=6": {
+   "model": "dowcraft:block/wall/tau_gate"
+  },
+  "faction=7": {
+   "model": "dowcraft:block/wall/sisters_gate"
+  },
+  "faction=8": {
+   "model": "dowcraft:block/wall/dark_eldar_gate"
+  },
+  "faction=9": {
+   "model": "dowcraft:block/wall/chaos_gate"
+  },
+  "faction=10": {
+   "model": "dowcraft:block/wall/chaos_gate"
+  },
+  "faction=11": {
+   "model": "dowcraft:block/wall/sisters_gate"
+  },
+  "faction=12": {
+   "model": "dowcraft:block/wall/space_marines_gate"
+  },
+  "faction=13": {
+   "model": "dowcraft:block/wall/chaos_gate"
+  },
+  "faction=14": {
+   "model": "dowcraft:block/wall/orks_gate"
+  },
+  "faction=15": {
+   "model": "dowcraft:block/wall/eldar_gate"
+  },
+  "faction=16": {
+   "model": "dowcraft:block/wall/guard_gate"
+  },
+  "faction=17": {
+   "model": "dowcraft:block/wall/necrons_gate"
+  },
+  "faction=18": {
+   "model": "dowcraft:block/wall/tau_gate"
+  },
+  "faction=19": {
+   "model": "dowcraft:block/wall/sisters_gate"
+  },
+  "faction=20": {
+   "model": "dowcraft:block/wall/dark_eldar_gate"
+  },
+  "faction=21": {
+   "model": "dowcraft:block/wall/chaos_gate"
+  },
+  "faction=22": {
+   "model": "dowcraft:block/wall/chaos_gate"
+  },
+  "faction=23": {
+   "model": "dowcraft:block/wall/sisters_gate"
+  }
+ }
+}

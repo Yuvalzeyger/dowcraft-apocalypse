@@ -1,0 +1,98 @@
+package gg.dowcraft.apoc.mixin;
+
+import gg.dowcraft.apoc.world.Match;
+import gg.dowcraft.apoc.world.Teams;
+import gg.dowcraft.apoc.world.Unstick;
+import gg.dowcraft.entity.VehicleEntity;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.server.world.ServerWorld;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+@Mixin(value = VehicleEntity.class, remap = false)
+public abstract class VehicleMixin implements gg.dowcraft.apoc.kit.Hold.Bay, gg.dowcraft.apoc.kit.Bless.Reload {
+    @org.spongepowered.asm.mixin.Shadow private int shotCooldown;
+    @Override public int apoc$reload() { return shotCooldown; }
+    @Override public void apoc$reload(int n) { shotCooldown = n; }
+
+    @org.spongepowered.asm.mixin.Unique private net.minecraft.nbt.NbtList apoc$bay = new net.minecraft.nbt.NbtList();
+
+    @Override public net.minecraft.nbt.NbtList apoc$bay() { return apoc$bay; }
+
+    @org.spongepowered.asm.mixin.Shadow @org.spongepowered.asm.mixin.Final private static net.minecraft.entity.data.TrackedData<Integer> ARMY;
+
+    @org.spongepowered.asm.mixin.Unique private int apoc$paint() { return ((VehicleEntity) (Object) this).getDataTracker().get(ARMY); }
+
+    /** Only the race is known from the kind of vehicle; which of its two armies is in the colours. */
+    @Inject(method = "faction", at = @At("RETURN"), cancellable = true)
+    private void apoc$side(CallbackInfoReturnable<Integer> cir) { if (gg.dowcraft.apoc.files.Twins.marked(apoc$paint())) cir.setReturnValue(cir.getReturnValue() + gg.dowcraft.apoc.files.Twins.races()); }
+
+    @Inject(method = "army", at = @At("RETURN"), cancellable = true)
+    private void apoc$look(CallbackInfoReturnable<Integer> cir) { if (cir.getReturnValue() >= 1000) cir.setReturnValue(gg.dowcraft.apoc.files.Twins.look(cir.getReturnValue())); }
+
+    @Override public void apoc$second(boolean on) { ((VehicleEntity) (Object) this).getDataTracker().set(ARMY, gg.dowcraft.apoc.files.Twins.look(apoc$paint()) + (on ? 1000 : 0)); }
+    @Override public boolean apoc$second() { return gg.dowcraft.apoc.files.Twins.marked(apoc$paint()); }
+
+    @org.spongepowered.asm.mixin.Unique private net.minecraft.inventory.SimpleInventory apoc$cargo = new net.minecraft.inventory.SimpleInventory(0);
+
+    @Override public net.minecraft.inventory.SimpleInventory apoc$cargo() { return apoc$cargo; }
+    @Override public int apoc$chests() { return apoc$cargo.size() / 27; }
+
+    @Override
+    public void apoc$cargo(int chests) {
+        net.minecraft.inventory.SimpleInventory n = new net.minecraft.inventory.SimpleInventory(chests * 27);
+        for (int i = 0; i < Math.min(n.size(), apoc$cargo.size()); i++) n.setStack(i, apoc$cargo.getStack(i));
+        apoc$cargo = n;
+    }
+
+    /** Sneak and right-click: what this vehicle can do besides driving and shooting. */
+    @Inject(method = "interactMob", at = @At("HEAD"), cancellable = true, remap = true)
+    private void apoc$menu(net.minecraft.entity.player.PlayerEntity p, net.minecraft.util.Hand h, CallbackInfoReturnable<net.minecraft.util.ActionResult> cir) {
+        VehicleEntity v = (VehicleEntity) (Object) this;
+        if (h == net.minecraft.util.Hand.MAIN_HAND && p instanceof net.minecraft.server.network.ServerPlayerEntity b) { String say = gg.dowcraft.apoc.kit.Bless.use(b, v); if (say != null) { b.sendMessage(net.minecraft.text.Text.literal(say).formatted(say.startsWith("No") ? net.minecraft.util.Formatting.YELLOW : net.minecraft.util.Formatting.GREEN), true); cir.setReturnValue(net.minecraft.util.ActionResult.SUCCESS); return; } }
+        if (h == net.minecraft.util.Hand.MAIN_HAND && p instanceof net.minecraft.server.network.ServerPlayerEntity q && gg.dowcraft.apoc.kit.Builders.hands(q, v)) { cir.setReturnValue(net.minecraft.util.ActionResult.SUCCESS); return; }
+        if (p.isSneaking() && gg.dowcraft.apoc.kit.Fortress.is(v) && p.getUuid().equals(v.owner()) && (!(p instanceof net.minecraft.server.network.ServerPlayerEntity o) || h != net.minecraft.util.Hand.MAIN_HAND || gg.dowcraft.apoc.kit.Fortress.open(o, v))) { cir.setReturnValue(net.minecraft.util.ActionResult.SUCCESS); return; }
+        if (!p.isSneaking() || !p.getUuid().equals(v.owner()) || !gg.dowcraft.apoc.kit.Garage.useful(v)) return;
+        if (p instanceof net.minecraft.server.network.ServerPlayerEntity s && h == net.minecraft.util.Hand.MAIN_HAND) gg.dowcraft.apoc.kit.Garage.tell(s, v);
+        cir.setReturnValue(net.minecraft.util.ActionResult.SUCCESS);
+    }
+
+    /** Armies that fight on the same side leave each other alone. */
+    /** A Rhino that swims has its hatches shut. */
+    @Inject(method = "shoot", at = @At("HEAD"), cancellable = true)
+    private void apoc$swims(gg.dowcraft.DowData.Vehicle row, net.minecraft.util.math.Vec3d from, net.minecraft.util.math.Vec3d to, CallbackInfo ci) {
+        VehicleEntity v = (VehicleEntity) (Object) this;
+        if (!gg.dowcraft.apoc.world.Heavy.dumb(v)) return;
+        ci.cancel();
+        if (v.getControllingPassenger() instanceof net.minecraft.server.network.ServerPlayerEntity p && v.age % 60 < 2) p.sendMessage(net.minecraft.text.Text.literal("Can't fire while swimming."), true);
+    }
+
+    @Inject(method = "isEnemy", at = @At("RETURN"), cancellable = true)
+    private void apoc$sides(LivingEntity other, CallbackInfoReturnable<Boolean> cir) {
+        if (other instanceof gg.dowcraft.entity.StructureEntity z && gg.dowcraft.apoc.kit.Fortress.asleep(z)) { cir.setReturnValue(false); return; }
+        Boolean turned = Teams.turnedFoe((LivingEntity) (Object) this, other);
+        if (gg.dowcraft.apoc.world.Stealth.unseen(other.getUuid())) { cir.setReturnValue(false); return; }
+        if (turned != null) { cir.setReturnValue(turned); return; }
+        if (cir.getReturnValue() && Teams.allied((LivingEntity) (Object) this, other)) cir.setReturnValue(false);
+    }
+
+    @Inject(method = "writeCustomDataToNbt", at = @At("TAIL"), remap = true)
+    private void apoc$keep(net.minecraft.nbt.NbtCompound n, org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci) { if (apoc$second()) n.putBoolean("apoc_second", true); if (!apoc$bay.isEmpty()) n.put("apoc_bay", apoc$bay.copy()); if (apoc$cargo.size() > 0) { n.putInt("apoc_chests", apoc$chests()); n.put("apoc_cargo", net.minecraft.inventory.Inventories.writeNbt(new net.minecraft.nbt.NbtCompound(), apoc$cargo.getHeldStacks(), ((VehicleEntity) (Object) this).getRegistryManager())); } }
+
+    @Inject(method = "readCustomDataFromNbt", at = @At("TAIL"), remap = true)
+    private void apoc$find(net.minecraft.nbt.NbtCompound n, org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci) { if (n.getBoolean("apoc_second")) apoc$second(true); apoc$bay = n.getList("apoc_bay", net.minecraft.nbt.NbtElement.COMPOUND_TYPE).copy(); gg.dowcraft.apoc.kit.Hold.know(apoc$bay); apoc$cargo(n.getInt("apoc_chests")); if (apoc$cargo.size() > 0) net.minecraft.inventory.Inventories.readNbt(n.getCompound("apoc_cargo"), apoc$cargo.getHeldStacks(), ((VehicleEntity) (Object) this).getRegistryManager()); }
+
+    /** Whoever rides inside jumps out of the wreck, hurt. */
+    @Inject(method = "onDeath", at = @At("HEAD"), remap = true)
+    private void apoc$out(net.minecraft.entity.damage.DamageSource d, org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci) { gg.dowcraft.apoc.kit.Hold.unload((VehicleEntity) (Object) this, 0.6f); gg.dowcraft.apoc.kit.Garage.spill((VehicleEntity) (Object) this); }
+
+    @Inject(method = "order", at = @At("HEAD"))
+    private void apoc$aye(net.minecraft.util.math.BlockPos p, java.util.UUID target, CallbackInfo ci) { if (p != null || target != null) gg.dowcraft.apoc.world.Speech.answer((VehicleEntity) (Object) this, target != null ? "attack" : "move"); }
+
+    @Inject(method = "followMe", at = @At("HEAD"))
+    private void apoc$ayeSir(CallbackInfo ci) { gg.dowcraft.apoc.world.Speech.answer((VehicleEntity) (Object) this, "move"); }
+}

@@ -1,0 +1,32 @@
+import("ScarUtil.scar")
+import("WXPScarUtil.scar")
+import("WCUtil.scar")
+
+local function each(f)
+	for i = 0, World_GetPlayerCount() - 1 do f(World_GetPlayerAt(i)) end
+end
+
+local function show(id, s)
+	if WinWarning_Exists(id) then WinWarning_SetText(id, s) else WinWarning_Add(id, "", s) end
+end
+
+our_attrition_MAX = 150
+
+function our_attrition_check()
+	local fell = false
+	each(function(p)
+		if Player_IsAlive(p) then
+			local lost = Stats_PlayerUnitsLost(Player_GetID(p))
+			if Player_IsHuman(p) then show("our_attrition", "Losses: " .. lost .. " of " .. our_attrition_MAX) end
+			if lost >= our_attrition_MAX then
+				Player_Kill(p)
+				fell = true
+			end
+		end
+	end)
+	if fell then Util_CheckOneTeamLeft("our_attrition") end
+end
+
+function our_attrition_setup() Rule_AddInterval(our_attrition_check, 2) end
+
+Scar_AddInit(our_attrition_setup)
