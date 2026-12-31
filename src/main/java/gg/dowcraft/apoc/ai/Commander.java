@@ -1160,7 +1160,7 @@ public final class Commander {
         if (sw == null || at == null) return;
         if (a.built.getOrDefault(at.id(), 0) < 1) {
             double[] c = gg.dowcraft.apoc.tech.Stock.cost(at.ebps(), 1, a.f);
-            if (pay(a, c[0], c[1])) { a.built.merge(at.id(), 1, Integer::sum); a.doomAt = clock + (long) gg.dowcraft.apoc.world.Launch.recharge(sw); }
+            if (pay(a, c[0], c[1])) { a.built.merge(at.id(), 1, Integer::sum); a.doomAt = clock + (long) gg.dowcraft.apoc.world.Launch.recharge(sw); gg.dowcraft.apoc.world.Launch.built(w.getServer(), DowWorld.armyLabel(a.f, a.look), gg.dowcraft.apoc.files.UaUnits.nameOf(at.ebps()), sw.name()); }
             return;
         }
         if (clock < a.doomAt) return;

@@ -16,6 +16,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 
 /** Compares what the mod loaded with UA's own files: every commander, every superweapon, every titan. -Dapoc.mode=audit. Lines with "!!" are mismatches. */
 final class Check {
+    private static gg.dowcraft.entity.VehicleEntity dozerCar;
     private static void log(String s, Object... o) { Play.log("AUDIT " + s, o); }
 
     /** The ability files a unit names in UA, straight from its file. */
@@ -29,6 +30,20 @@ final class Check {
     }
 
     static void tick(MinecraftServer s, ServerPlayerEntity p, int t) {
+        if (System.getProperty("apoc.only", "").equals("dozer")) {
+            gg.dowcraft.world.DowState.Choice c0 = gg.dowcraft.world.DowWorld.state(s).choices.get(p.getUuid());
+            if (c0 == null || c0.hq == null) return;
+            net.minecraft.server.world.ServerWorld w0 = p.getServerWorld();
+            net.minecraft.util.math.BlockPos o = c0.hq.add(-30, 0, -30);
+            int gy = w0.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING, o.getX(), o.getZ());
+            if (t == 6) {
+                for (Sheets.VehicleRow r : Sheets.VEHICLES) if (dozerCar == null && Heavy.dozer(r)) { dozerCar = gg.dowcraft.DowCraft.VEHICLE.create(w0); dozerCar.refreshPositionAndAngles(o.getX() + 0.5, gy, o.getZ() + 0.5, -90, 0); dozerCar.setup(r.index(), 0, gg.dowcraft.entity.VehicleEntity.AUTO, p.getUuid()); dozerCar.setAiDisabled(true); dozerCar.addCommandTag(Heavy.DOZER); w0.spawnEntity(dozerCar); log("dozer: {} at {}", r.id(), gy); }
+                for (int x = 4; x <= 6; x++) for (int y = 0; y < 3; y++) for (int z = -3; z <= 3; z++) w0.setBlockState(new net.minecraft.util.math.BlockPos(o.getX() + x, gy + y, o.getZ() + z), net.minecraft.block.Blocks.STONE.getDefaultState());
+            }
+            if (t > 8 && t < 70 && dozerCar != null) dozerCar.refreshPositionAndAngles(o.getX() + 0.5 + (t - 8) * 0.15, gy, o.getZ() + 0.5, -90, 0);
+            if (t == 75) { int left = 0; for (int x = 4; x <= 6; x++) for (int y = 0; y < 3; y++) for (int z = -3; z <= 3; z++) if (!w0.getBlockState(new net.minecraft.util.math.BlockPos(o.getX() + x, gy + y, o.getZ() + z)).isAir()) left++; log("dozer: stone left {} of 63 (the wall is 7 wide, the tank {} wide)", left, dozerCar == null ? 0 : dozerCar.getWidth()); }
+            return;
+        }
         if (t == 5) {
             for (Sheets.VehicleRow r : Sheets.VEHICLES) log("SUP {}|{}|steps " + Scale.steps(r.ebps()) + "|room {}|guns {}|repair {}|builds {}|big {}|dps {}|tier {}|{}", r.id(), gg.dowcraft.apoc.files.UaUnits.nameOf(r.ebps()), gg.dowcraft.apoc.kit.Hold.room(r.ebps()), Scale.all(r.ebps()).size(), gg.dowcraft.apoc.files.UaUnits.repairs(r.ebps()), gg.dowcraft.apoc.files.UaUnits.builds(r.ebps()), Heavy.superheavy(r.ebps()), Math.round(Scale.all(r.ebps()).stream().mapToDouble(a -> a.perSecond()).sum()), gg.dowcraft.apoc.files.UaUnits.tierOf(r.ebps()), String.join(" / ", gg.dowcraft.apoc.files.UaUnits.help(r.ebps())));
             int n = 0, bad = 0;

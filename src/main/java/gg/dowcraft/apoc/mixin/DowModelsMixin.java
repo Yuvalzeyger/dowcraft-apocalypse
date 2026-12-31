@@ -31,6 +31,12 @@ public abstract class DowModelsMixin {
         if (named && !m.turnedOn().contains(mesh.name)) cir.setReturnValue(false);
     }
 
+    /** Your own hidden soldiers: the same texture on a layer that lets the world show through. */
+    @Inject(method = "layer", at = @At("HEAD"), cancellable = true)
+    private static void apoc$faint(net.minecraft.util.Identifier id, CallbackInfoReturnable<net.minecraft.client.render.RenderLayer> cir) {
+        if (gg.dowcraft.apoc.client.Ghosts.faint) cir.setReturnValue(net.minecraft.client.render.RenderLayer.getEntityTranslucent(id));
+    }
+
     @Inject(method = "clip", at = @At("HEAD"), cancellable = true)
     private static void apoc$clip(DowModels.Look look, String[] names, CallbackInfoReturnable<Whm.Anim> cir) {
         UaUnits.Clips c = UaUnits.lookByVis(look.model(), look.visLayers());

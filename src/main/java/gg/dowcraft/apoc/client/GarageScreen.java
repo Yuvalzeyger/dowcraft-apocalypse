@@ -27,6 +27,7 @@ final class GarageScreen extends Screen {
         int all = n.getInt("all"), used = n.getInt("used"), chests = n.getInt("chests"), drops = n.getInt("droppers");
         button("Drive it yourself", "drive", 0, "You take the controls: W and S drive, A and D turn, look to aim, click to fire. G or sneak to get out.", true);
         if (n.getInt("gunsMost") > 0) button(n.getInt("guns") >= n.getInt("gunsMost") ? "Weapons: fully upgraded" : "Upgrade weapons " + (n.getInt("guns") + 1) + "/" + n.getInt("gunsMost") + " (" + n.getInt("gunsReq") + " Req, " + n.getInt("gunsPow") + " Power)", "arm", 0, "Its next set of weapons, at UA's price: " + n.getString("gunsNext") + ".", n.getInt("guns") < n.getInt("gunsMost"));
+        if (n.getBoolean("dozer")) button(n.getBoolean("dozing") ? "Dozer blade: down (raise it)" : "Dozer blade: up (lower it)", "dozer", 0, "With the blade down it levels everything it drives through, at the height of its tracks: earth, stone, trees, walls. Not bedrock, chests or Dawn of War buildings.", true);
         if (all > 0) {
             for (int i = 0; i < Math.min(3, (chests + 1) / 2); i++) button(chests > 2 ? "Open cargo " + (i + 1) : "Open cargo", "open", i, "What this vehicle carries. It drops everything if it is destroyed.", true);
             button("Swap a squad space for a chest", "chest", 0, "Uses a chest from your pockets and one free squad space. You can do it again until the whole vehicle is a cargo hauler.", used + chests + drops < all && n.getInt("have") > 0);

@@ -25,7 +25,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 
 /** Draws planned blocks see-through, digging in red, and the edges of zones. */
-final class Ghosts {
+public final class Ghosts {
     private static final int MOST = 2200;
     private record Ghost(BlockPos pos, BlockState state) {}
     private static List<Ghost> show = List.of(), dig = List.of();
@@ -35,6 +35,11 @@ final class Ghosts {
     private Ghosts() {}
 
     /** Makes everything drawn through it see-through. */
+    /** While this is on, UA models are drawn on a see-through layer (your own hidden soldiers). */
+    public static boolean faint;
+    /** Everything asked for through this comes out see-through. */
+    public static net.minecraft.client.render.VertexConsumerProvider faint(net.minecraft.client.render.VertexConsumerProvider in, int alpha) { return layer -> new Faint(in.getBuffer(layer), alpha); }
+
     private record Faint(VertexConsumer to, int alpha) implements VertexConsumer {
         public VertexConsumer vertex(float x, float y, float z) { to.vertex(x, y, z); return this; }
         public VertexConsumer color(int r, int g, int b, int a) { to.color(r, g, b, alpha); return this; }

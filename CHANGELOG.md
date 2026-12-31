@@ -3,9 +3,15 @@
 Newest first. "Tested" means an automatic test on the build machine unless it says "seen in the game".
 Most of this has had very little real play; see ROADMAP.md for what is known to be weak.
 
+## 0.38.0 (31 Dec 2026)
+- Dozer blade (a rule): the Leman Russ Demolisher and the Vindicators can lower a blade from their menu and level whatever they drive through.
+- The superweapon warning now comes when a superweapon building is finished, as in UA, not when it fires.
+- Your own hidden soldiers are drawn see-through, so you can tell they are hidden.
+- Ordinary vehicles roll up a ledge one block high; walkers step over a block and a half.
+
 ## 0.37.0 (31 Dec 2026)
 - Necron Lords' Mass Resurrection raises the fallen around them.
-- A superweapon you launch is announced to everyone, and players near the target are told where it lands.
+- A superweapon you launch is announced to everyone (changed in 0.38.0: the warning comes when the building is finished).
 - Computer armies aim their superweapons where the blast catches the most, not always at the base.
 - "Protect the village": the village lies behind the base as seen from the other armies, not always on the same side.
 - Abilities that switch production off stop a building's training. Retaliation gives a share of each hit back to the attacker.

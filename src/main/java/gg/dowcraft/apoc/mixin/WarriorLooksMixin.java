@@ -27,4 +27,14 @@ public abstract class WarriorLooksMixin {
     private boolean apoc$mine(boolean hidden, @Local(argsOnly = true) WarriorEntity e) {
         return hidden && e.faction() != gg.dowcraft.client.DowCraftClient.myFaction;
     }
+
+    /** ...and see-through, so you know the enemy does not see them. */
+    @org.spongepowered.asm.mixin.injection.ModifyVariable(method = "render(Lgg/dowcraft/entity/WarriorEntity;FFLnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider;I)V", at = @At("HEAD"), argsOnly = true)
+    private net.minecraft.client.render.VertexConsumerProvider apoc$faint(net.minecraft.client.render.VertexConsumerProvider v, WarriorEntity e) {
+        gg.dowcraft.apoc.client.Ghosts.faint = e.isInvisible() && e.faction() == gg.dowcraft.client.DowCraftClient.myFaction;
+        return gg.dowcraft.apoc.client.Ghosts.faint ? gg.dowcraft.apoc.client.Ghosts.faint(v, 110) : v;
+    }
+
+    @org.spongepowered.asm.mixin.injection.Inject(method = "render(Lgg/dowcraft/entity/WarriorEntity;FFLnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider;I)V", at = @At("RETURN"))
+    private void apoc$solid(WarriorEntity e, float yaw, float tick, net.minecraft.client.util.math.MatrixStack m, net.minecraft.client.render.VertexConsumerProvider v, int light, org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci) { gg.dowcraft.apoc.client.Ghosts.faint = false; }
 }

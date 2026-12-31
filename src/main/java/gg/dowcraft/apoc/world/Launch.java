@@ -110,12 +110,6 @@ public final class Launch {
         if (!p.isCreative() && c != null) { c.bankReq -= req; c.bankPow -= pow; DowWorld.state(p.getServer()).markDirty(); }
         Cast.start(s, a, null, spot, s.faction());
         if (spot != null && superweapon(a) && a.radius() >= 6) strikes.add(new Strike(p.getServerWorld(), spot, a, s.getUuid(), s.faction(), p.getServerWorld().getTime() + (long) (Math.max(3, a.delay()) * 20)));
-        if (spot != null && superweapon(a) && a.radius() >= 6) {
-            // as in UA, everybody hears that one is on its way; whoever stands near where it lands is told where
-            String what = a.name().replaceFirst("^Superweapon: ", "");
-            Hud.cue(p.getServer(), "Superweapon launched", p.getName().getString() + ": " + what, "warning");
-            for (ServerPlayerEntity q : p.getServer().getPlayerManager().getPlayerList()) if (q != p && q.getWorld() == p.getWorld() && q.squaredDistanceTo(spot) < 200 * 200) q.sendMessage(net.minecraft.text.Text.literal(p.getName().getString() + " has launched: " + what + ". It lands at " + (int) spot.x + ", " + (int) spot.z + ". Get away from there!").formatted(Formatting.RED), false);
-        }
         cool.put(s.getUuid() + "|" + a.id(), recharge(a) * 20);
         if (womd(a)) boost.put(s.faction(), p.getServerWorld().getTime() + (long) (Math.max(60, a.duration()) * 20));
         return say(p, a.name() + (spot == null ? ": done." : " is on its way to " + (int) spot.x + ", " + (int) spot.z + "."), Formatting.GOLD);
@@ -160,8 +154,24 @@ public final class Launch {
     }
 
     /** Every other tick. */
+    /** The warning everybody gets when somebody's superweapon building is finished. */
+    public static void built(MinecraftServer server, String who, String building, String weapon) {
+        String what = weapon.replaceFirst("^Superweapon: ", "");
+        Hud.cue(server, "Superweapon building", who + ": " + (building.isEmpty() ? what : building), "warning");
+        for (ServerPlayerEntity q : server.getPlayerManager().getPlayerList()) q.sendMessage(net.minecraft.text.Text.literal("Warning: " + who + " has built " + (building.isEmpty() ? "a superweapon building" : "a " + building) + ". It can launch: " + what + ".").formatted(Formatting.RED), false);
+    }
+
     public static void tick(MinecraftServer server) {
         long now = server.getOverworld().getTime();
+        // as in UA: everybody is warned when a superweapon building stands, not when it fires
+        if (now % 40 == 7) for (gg.dowcraft.apoc.world.Census.Rec r : new java.util.ArrayList<>(gg.dowcraft.apoc.world.Census.all())) {
+            if (r.kind != gg.dowcraft.apoc.world.Census.Kind.BUILDING || !r.built || !(r.live instanceof StructureEntity s) || s.row() == null || s.getCommandTags().contains("apoc_sw_told")) continue;
+            List<Ability> l = list(s.row()).stream().filter(Launch::superweapon).toList();
+            if (l.isEmpty()) continue;
+            s.addCommandTag("apoc_sw_told");
+            ServerPlayerEntity owner = s.owner() == null ? null : server.getPlayerManager().getPlayer(s.owner());
+            built(server, owner != null ? owner.getName().getString() : DowWorld.armyLabel(s.faction(), s.army()), gg.dowcraft.apoc.files.UaUnits.nameOf(s.row().ebps()), l.get(0).name());
+        }
         if (!cool.isEmpty()) cool.entrySet().removeIf(e -> {
             Entity b = server.getOverworld().getEntity(UUID.fromString(e.getKey().substring(0, 36)));
             double step = b instanceof StructureEntity s && boost.getOrDefault(s.faction(), 0L) > now ? 4 : 2;

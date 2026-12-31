@@ -36,6 +36,11 @@ public final class Heavy {
     private static final Map<UUID, Vec3d> last = new HashMap<>();
     private static final Map<UUID, Integer> wet = new HashMap<>();
     private static int budget;
+    /** The tag of a vehicle whose dozer blade is down. */
+    public static final String DOZER = "apoc_dozer";
+    private static boolean dozing;
+    /** The Leman Russ Demolisher and the Vindicators carry a dozer blade. */
+    public static boolean dozer(gg.dowcraft.Sheets.VehicleRow r) { return r != null && r.id().toLowerCase(java.util.Locale.ROOT).matches(".*(demolisher|vindicator).*"); }
 
     private Heavy() {}
 
@@ -92,8 +97,11 @@ public final class Heavy {
             if (t % 20 == Math.floorMod(v.getId(), 20)) water(w, v);
             if (t % 40 == 7) { EntityAttributeInstance a = v.getAttributeInstance(EntityAttributes.GENERIC_SAFE_FALL_DISTANCE); if (a != null && a.getBaseValue() < 7) a.setBaseValue(7); }
             if (superheavy(v.row().ebps())) stride(v, t);
+            // ordinary vehicles roll up a ledge one block high without having to hop; walkers step over a block and a half
+            else if (t % 40 == 11) { EntityAttributeInstance a = v.getAttributeInstance(EntityAttributes.GENERIC_STEP_HEIGHT); double h = walker(v) ? 1.6 : 1.1; if (a != null && a.getBaseValue() < h) a.setBaseValue(h); }
             turn(v);
             if (crush > 0 && t % 4 == Math.floorMod(v.getId(), 4) && superheavy(v.row().ebps())) crush(w, v, crush);
+            else if (t % 2 == 0 && v.getCommandTags().contains(DOZER) && Match.settings().on(WorldOption.DOZER)) { dozing = true; try { crush(w, v, 3); } finally { dozing = false; } }
             if (t % 4 == Math.floorMod(v.getId() + 2, 4) && superheavy(v.row().ebps())) stomp(w, v);
         }
     }
@@ -210,7 +218,7 @@ public final class Heavy {
         Vec3d now = v.getPos(), was = last.put(v.getUuid(), now);
         if (was == null || was.squaredDistanceTo(now) < 0.01 && !v.horizontalCollision) return;
         float[] box = Sizes.box(v.row().ebps());
-        double times = Match.settings().get(WorldOption.DESTROY_STOMP);
+        double times = dozing ? 1 : Match.settings().get(WorldOption.DESTROY_STOMP);
         if (times <= 0) return;
         double wide = Math.min(16, (Math.max(v.getWidth(), box == null ? 0 : box[0]) / 2 * 1.2 + 0.4) * times);
         int high = (int) Math.min(22, Math.ceil(v.getHeight()) + 1), feet = (int) Math.floor(v.getY() + 0.4), r = (int) Math.ceil(wide * 1.5) + 2;
@@ -230,7 +238,7 @@ public final class Heavy {
                 BlockState b = w.getBlockState(p.set((int) Math.floor(bx), y, (int) Math.floor(bz)));
                 if (b.isAir() || !b.getFluidState().isEmpty() || b.hasBlockEntity() || b.getHardness(w, p) < 0) continue;
                 boolean plant = soft(b);
-                if (!plant && (level < 2 || !front || level == 2 && !natural(b) || level == 3 && b.getBlock().getBlastResistance() > 100)) continue;
+                if (!plant && (level < 2 || !front || level == 2 && !natural(b) || level == 3 && b.getBlock().getBlastResistance() > (dozing ? 1000 : 100))) continue;
                 // a tree comes down whole, not with its crown hanging in the air
                 if (b.isIn(BlockTags.LOGS) && y >= top - 1 && top < feet + high + 24) top++;
                 w.setBlockState(p, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);

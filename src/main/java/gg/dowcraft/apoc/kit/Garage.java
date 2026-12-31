@@ -66,6 +66,8 @@ public final class Garage {
         n.putInt("guns", step); n.putInt("gunsMost", most);
         if (step < most) { double[] c = gg.dowcraft.apoc.world.Scale.upgradePrice(v.row().ebps(), step + 1); n.putInt("gunsReq", (int) c[0]); n.putInt("gunsPow", (int) c[1]); StringBuilder nx = new StringBuilder(); for (var a : gg.dowcraft.apoc.world.Scale.armsAt(v.row().ebps(), step + 1)) nx.append(nx.length() > 0 ? ", " : "").append(a.name().replace('_', ' ')); n.putString("gunsNext", nx.toString()); }
         n.putBoolean("camp", v.getUuid().equals(camps.get(p.getUuid())));
+        n.putBoolean("dozer", gg.dowcraft.apoc.world.Heavy.dozer(v.row()) && gg.dowcraft.apoc.world.Match.settings().on(gg.dowcraft.apoc.rules.WorldOption.DOZER));
+        n.putBoolean("dozing", v.getCommandTags().contains(gg.dowcraft.apoc.world.Heavy.DOZER));
         n.putInt("droppers", Titans.droppers(v));
         n.putInt("haveDrop", p.isCreative() ? 99 : p.getInventory().count(Items.DROPPER));
         n.putInt("have", p.isCreative() ? 99 : p.getInventory().count(Items.CHEST));
@@ -89,6 +91,12 @@ public final class Garage {
                 bay(v).apoc$cargo(chests - 1);
                 if (!p.isCreative()) p.getInventory().offerOrDrop(new ItemStack(Items.CHEST));
                 say(p, "The space is free for a squad again.", true);
+            }
+            case "dozer" -> {
+                if (!gg.dowcraft.apoc.world.Heavy.dozer(v.row())) break;
+                boolean on = v.getCommandTags().contains(gg.dowcraft.apoc.world.Heavy.DOZER);
+                if (on) v.removeCommandTag(gg.dowcraft.apoc.world.Heavy.DOZER); else v.addCommandTag(gg.dowcraft.apoc.world.Heavy.DOZER);
+                say(p, on ? "Dozer blade up." : "Dozer blade down: it levels what it drives through.", true);
             }
             case "dropper" -> {
                 if (Hold.used(v) + 1 > Hold.room(v)) { say(p, "Let a squad out first: there is no free space.", false); break; }
