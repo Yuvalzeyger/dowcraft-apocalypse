@@ -346,6 +346,12 @@ public final class Match {
         if (t % 2 == 0) gg.dowcraft.apoc.kit.Works.tick();
         if (t % 10 == 5) Stealth.tick(s);
         if (t % 2 == 0) Launch.tick(s);
+        if (t % 2 == 1) for (ServerPlayerEntity q : s.getPlayerManager().getPlayerList()) if (q.getVehicle() instanceof VehicleEntity car) {
+            int cd = ((gg.dowcraft.apoc.kit.Bless.Reload) car).apoc$reload();
+            int[] was = driving.computeIfAbsent(q.getUuid(), k -> new int[] {-1, 1});
+            if (cd > was[1] || cd > was[0]) was[1] = Math.max(1, cd);
+            if (cd != was[0]) { was[0] = cd; net.minecraft.nbt.NbtCompound n = new net.minecraft.nbt.NbtCompound(); n.putString("t", "drive"); n.putInt("cd", cd); n.putInt("max", was[1]); gg.dowcraft.apoc.plan.PlanNet.send(q, n); }
+        } else driving.remove(q.getUuid());
         Craters.tick();
         if (t % 10 == 7 && settings().rules.contains("zzz_dev_instant")) for (Census.Rec r : new ArrayList<>(Census.all())) if (r.kind == Census.Kind.BUILDING && r.live instanceof StructureEntity b && b.isAlive() && b.progress() < 1) b.build(1f);
         if (t % 100 == 37) Wards.tick(s, w, dow);
@@ -647,6 +653,8 @@ public final class Match {
         for (Census.Rec r : new ArrayList<>(Census.all())) if (r.faction == faction && r.owner == null && r.live != null) { if (r.kind == Census.Kind.BUILDING) r.live.kill(); else r.live.discard(); }
         dow.markDirty();
     }
+
+    private static final Map<UUID, int[]> driving = new HashMap<>();
 
     public static void defeat(Scar s, Arena.Side side, String why) {
         if (!side.alive) return;

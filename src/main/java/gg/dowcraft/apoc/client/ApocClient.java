@@ -42,6 +42,8 @@ public class ApocClient implements ClientModInitializer {
     public static int squads = -1, squadCap, vehicles, vehicleCap;
     public static boolean showPanel = true;
     private static boolean wasDriving, wasUsing;
+    /** The main gun of the vehicle you drive: ticks until it is loaded, and how long a full reload is. */
+    static int gunLeft, gunWhole = 1;
     private static net.minecraft.client.option.Perspective before;
     private static KeyBinding gunKey, spawnKey, driveKey, rulesKey, panelKey, planKey, travelKey, techKey, mapKey, armyKey, sendKey, becomeKey, wheelKey;
 
@@ -91,6 +93,10 @@ public class ApocClient implements ClientModInitializer {
             float part = Math.max(0, Math.min(1, v.getHealth() / Math.max(1, v.getMaxHealth())));
             d.fill(x, y, x + 182, y + 7, 0x90000000);
             d.fill(x + 1, y + 1, x + 1 + (int) (180 * part), y + 6, part > 0.5f ? 0xFF3FBF3F : part > 0.25f ? 0xFFE0B020 : 0xFFD03030);
+            // the main gun: a thin bar that fills as it loads
+            float loaded = 1 - Math.max(0, Math.min(1, gunLeft / (float) gunWhole));
+            d.fill(x, y + 8, x + 182, y + 11, 0x90000000);
+            d.fill(x + 1, y + 9, x + 1 + (int) (180 * loaded), y + 10, loaded >= 1 ? 0xFFFFFFFF : 0xFF70A0FF);
             String name = v.getName().getString() + "  " + (int) v.getHealth() + " / " + (int) v.getMaxHealth();
             d.drawTextWithShadow(c.textRenderer, name, x, y - 10, 0xFFFFFF);
             String keys = "click: main gun  right-click: second gun  [" + gunKey.getBoundKeyLocalizedText().getString() + "] next gun  [" + driveKey.getBoundKeyLocalizedText().getString() + "] out";

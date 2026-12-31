@@ -3,6 +3,10 @@
 Newest first. "Tested" means an automatic test on the build machine unless it says "seen in the game".
 Most of this has had very little real play; see ROADMAP.md for what is known to be weak.
 
+## 0.34.0 (31 Dec 2026)
+- While you drive: a bar that fills as the main gun loads.
+- Relic points now lie only at truly rare places: ancient cities, strongholds, woodland mansions, pillager outposts, ocean monuments on dry ground, and rare landscapes (mushroom fields, ice spikes, stony, frozen and jagged peaks, windswept hills, forests and savannas, cherry groves, eroded badlands, snowy slopes, savanna plateaus).
+
 ## 0.33.0 (31 Dec 2026)
 - Codex: a new "Keys" page that lists every hotkey with what it is bound to right now, plus the mouse actions. New guide pages: Vehicles and titans, Superweapons, Destruction, Commanders, Hidden units, Food and villages at war, Creative mode.
 - UA's own impact effects and sounds where a shot lands: on flesh, on armour, into grass, dirt, rock or water.

@@ -20,9 +20,11 @@ import net.minecraft.world.gen.structure.Structure;
 
 /** Relics lie where Minecraft hides its rare things: at temples, outposts and mansions, and in landscapes you seldom see. */
 public final class Sites {
-    private static final List<String> BUILT = List.of("desert_pyramid", "jungle_pyramid", "igloo", "swamp_hut", "pillager_outpost", "mansion", "shipwreck_beached", "ruined_portal_desert", "ruined_portal_jungle", "ruined_portal_swamp", "ruined_portal_mountain");
-    private static final Set<String> WILD = Set.of("mushroom_fields", "ice_spikes", "eroded_badlands", "cherry_grove", "flower_forest", "sunflower_plains", "bamboo_jungle");
-    private static final Map<String, String> NAMES = Map.of("desert_pyramid", "a desert pyramid", "jungle_pyramid", "a jungle temple", "igloo", "an igloo", "swamp_hut", "a witch's hut", "pillager_outpost", "a pillager outpost", "mansion", "a woodland mansion", "shipwreck_beached", "a stranded ship");
+    // Yuval's list of what is rare (30 Dec): relic points lie at these and nowhere else. What is under the ground (ancient cities, strongholds) gets its point on the surface above.
+    // Not possible in 1.21.1: desert wells and fossils (no way to look them up), pale garden (a later version), End cities and ships (the End has its own rule).
+    private static final List<String> BUILT = List.of("ancient_city", "stronghold", "mansion", "pillager_outpost", "monument");
+    private static final Set<String> WILD = Set.of("windswept_gravelly_hills", "stony_peaks", "mushroom_fields", "frozen_peaks", "jagged_peaks", "windswept_forest", "windswept_savanna", "ice_spikes", "cherry_grove", "eroded_badlands", "snowy_slopes", "savanna_plateau");
+    private static final Map<String, String> NAMES = Map.of("ancient_city", "an ancient city", "stronghold", "a stronghold", "mansion", "a woodland mansion", "pillager_outpost", "a pillager outpost", "monument", "an ocean monument");
 
     private Sites() {}
 
@@ -47,7 +49,7 @@ public final class Sites {
                     var p = w.locateBiome(b -> b.getKey().map(q -> WILD.contains(q.getValue().getPath())).orElse(false), from, 1800, 64, 64);
                     at = p == null ? null : level(w, p.getFirst(), rnd);
                 } else if (!built.isEmpty()) {
-                    Pair<BlockPos, RegistryEntry<Structure>> p = w.getChunkManager().getChunkGenerator().locateStructure(w, RegistryEntryList.of(built), from, 5, false);
+                    Pair<BlockPos, RegistryEntry<Structure>> p = w.getChunkManager().getChunkGenerator().locateStructure(w, RegistryEntryList.of(built), from, 60, false);
                     at = p == null || !dry(w, p.getFirst().getX() + 8, p.getFirst().getZ() + 8) ? null : p.getFirst();
                 }
             }
