@@ -82,6 +82,7 @@ public final class Match {
         Census.register();
         Wild.register();
         ServerLifecycleEvents.SERVER_STARTED.register(Match::open);
+        ServerLifecycleEvents.SERVER_STOPPING.register(Lamps::out);
         ServerLifecycleEvents.SERVER_STOPPED.register(s -> close());
         ServerTickEvents.END_SERVER_TICK.register(Match::tick);
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((e, src, n) -> !(safe.contains(e.getUuid()) || inSafeSquad(e)));
@@ -359,6 +360,7 @@ public final class Match {
         if (t % 20 == 2) { Provisions.tick(s); Income.tick(s); }
         if (t % 20 == 4) gg.dowcraft.apoc.ai.Avatar.tick(s, w, dow);
         if (t % 4 == 0) gg.dowcraft.apoc.ai.Commander.mines(w);
+        if (t % 4 == 1) Lamps.tick(s);
         if (t % 1200 == 611) Trade.restock();
         if (t % 20 == 11) { Boost.tick(s); gg.dowcraft.apoc.kit.Hold.tick(s); gg.dowcraft.apoc.kit.Garage.tick(s); gg.dowcraft.apoc.kit.Delivery.tick(s); Deeds.drop(s); Deeds.armies(s); Deeds.archons(s); Paths.tick(s); Biomass.tick(s); Tunnels.tick(); Feats.tick(s); gg.dowcraft.apoc.kit.Titans.tick(s); for (ServerPlayerEntity sp : s.getPlayerManager().getPlayerList()) gg.dowcraft.apoc.kit.Skills.tick(sp); }
         Raids.tick(w, dow, set);

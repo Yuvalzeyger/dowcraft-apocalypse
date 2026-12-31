@@ -3,6 +3,9 @@
 Newest first. "Tested" means an automatic test on the build machine unless it says "seen in the game".
 Most of this has had very little real play; see ROADMAP.md for what is known to be weak.
 
+## 0.40.0 (31 Dec 2026)
+- Units and vehicles carry their lights from UA (a rule): gun lights on Guardsmen, headlights on bikes and Warhounds, flames with the Sisters' leaders, wing lights on aircraft, a glow on Necrons and Tau. 147 kinds of soldier and 142 vehicles. The light really falls on the blocks around them, at night and underground.
+
 ## 0.39.0 (31 Dec 2026)
 - Production bonuses quicken workers (a rule): whatever raises production around itself in UA (generators, listening posts, the Mars Pattern Convoy and more) gives your workers near it Haste and Speed. Level 2; for a generator, your worker upgrade minus one.
 - The Mars Pattern Convoy counts as a support vehicle (workbench, camp, field works).

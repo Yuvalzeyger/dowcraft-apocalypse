@@ -16,6 +16,8 @@ import net.minecraft.server.network.ServerPlayerEntity;
 
 /** Compares what the mod loaded with UA's own files: every commander, every superweapon, every titan. -Dapoc.mode=audit. Lines with "!!" are mismatches. */
 final class Check {
+    private static gg.dowcraft.entity.WarriorEntity lampMan;
+    private static net.minecraft.util.math.BlockPos lampOld;
     private static gg.dowcraft.entity.VehicleEntity dozerCar, auraCar;
     private static gg.dowcraft.entity.StructureEntity auraGen;
     private static final gg.dowcraft.entity.WorkerEntity[] auraMen = new gg.dowcraft.entity.WorkerEntity[2];
@@ -47,6 +49,23 @@ final class Check {
             }
             if (t == 60 || t == 120) for (int i = 0; i < 2; i++) if (auraMen[i] != null) { var h = auraMen[i].getStatusEffect(net.minecraft.entity.effect.StatusEffects.HASTE); log("aura: worker by the {} (worker upgrade {}): haste level {}", i == 0 ? "generator " + (auraGen == null ? "MISSING" : "") : "convoy " + (auraCar == null ? "MISSING" : ""), gg.dowcraft.apoc.world.Workers.level(p.getUuid(), c0.faction), h == null ? 0 : h.getAmplifier() + 1); }
             if (t == 61) { gg.dowcraft.apoc.world.Match.settings().set(gg.dowcraft.apoc.rules.WorldOption.WORKER_STEPS, 0); log("aura: worker steps rule off = every upgrade counted as had"); }
+            return;
+        }
+        if (System.getProperty("apoc.only", "").equals("lamps")) {
+            gg.dowcraft.world.DowState.Choice c0 = gg.dowcraft.world.DowWorld.state(s).choices.get(p.getUuid());
+            if (c0 == null || c0.hq == null) return;
+            net.minecraft.server.world.ServerWorld w0 = p.getServerWorld();
+            if (t == 6) {
+                int[] n = new int[16]; int men = 0, cars = 0;
+                for (Sheets.RoleRow r : Sheets.ROLES) { int l = gg.dowcraft.apoc.world.Lamps.level(r.ebps()); n[l]++; if (l > 0) men++; }
+                for (Sheets.VehicleRow r : Sheets.VEHICLES) { int l = gg.dowcraft.apoc.world.Lamps.level(r.ebps()); n[l]++; if (l > 0) cars++; }
+                log("lamps: soldiers with a light {} of {} | vehicles {} of {} | headlight/searchlight {} torch {} gun or wing light {} backpack {} launcher lamp {} glow {}", men, Sheets.ROLES.size(), cars, Sheets.VEHICLES.size(), n[14], n[12], n[11], n[9], n[8], n[6]);
+                w0.setTimeOfDay(18000);
+                for (Sheets.RoleRow r : Sheets.ROLES) if (lampMan == null && gg.dowcraft.apoc.world.Lamps.level(r.ebps()) >= 11) { int f = 0; for (int k = 0; k < Sheets.FACTIONS.size(); k++) if (Sheets.FACTIONS.get(k).id().equals(r.faction())) f = k; lampMan = gg.dowcraft.DowCraft.WARRIOR.create(w0); lampMan.refreshPositionAndAngles(p.getX() + 30.5, w0.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING, (int) p.getX() + 30, (int) p.getZ() + 30), p.getZ() + 30.5, 0, 0); lampMan.setup(f, 0, gg.dowcraft.DowData.localSlot(r), p.getUuid()); lampMan.setAiDisabled(true); w0.spawnEntity(lampMan); log("lamps: {} (strength {}) stands in the dark", r.id(), gg.dowcraft.apoc.world.Lamps.level(r.ebps())); }
+            }
+            if (t == 60 && lampMan != null) { log("lamps: lights burning {} ({}) | block light at his feet {}", gg.dowcraft.apoc.world.Lamps.count(), gg.dowcraft.apoc.world.Lamps.why, w0.getLightLevel(net.minecraft.world.LightType.BLOCK, lampMan.getBlockPos())); lampMan.refreshPositionAndAngles(lampMan.getX() + 9, lampMan.getY(), lampMan.getZ(), 0, 0); lampOld = lampMan.getBlockPos().add(-9, 0, 0); }
+            if (t == 100 && lampMan != null) { log("lamps: after he walked 9 blocks: lights burning {} | light at his feet {} | where he stood before {}", gg.dowcraft.apoc.world.Lamps.count(), w0.getLightLevel(net.minecraft.world.LightType.BLOCK, lampMan.getBlockPos()), w0.getLightLevel(net.minecraft.world.LightType.BLOCK, lampOld)); lampMan.discard(); }
+            if (t == 140 && lampMan != null) log("lamps: after he is gone: lights burning {} | light where he stood {}", gg.dowcraft.apoc.world.Lamps.count(), w0.getLightLevel(net.minecraft.world.LightType.BLOCK, lampMan.getBlockPos()));
             return;
         }
         if (System.getProperty("apoc.only", "").equals("dozer")) {

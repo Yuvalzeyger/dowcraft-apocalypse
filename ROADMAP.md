@@ -21,7 +21,7 @@ Nothing here has a date. The order inside each part is the order it is meant to 
 - A war table: a block in your house that opens the war map to aim artillery and superweapons and give orders to armies (idea, not decided).
 - Tyranid Hivemind prices from UA's own files.
 - The Inquisition Archivist as a unit; finishing the Tau, Eldar and Inquisition worker trees.
-- Lights per race with their own models.
+- Unit lights as beams that point where the unit looks (now a glow around it). Lights per race with their own models.
 - Trade: your own vehicle as carrier, ambushes, deliveries that survive a restart.
 - Bodies: an item for remains and carrying them. A water audit of every vehicle.
 - Practice wars. Roles and lore for the language-model commanders.
