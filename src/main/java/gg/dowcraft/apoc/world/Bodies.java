@@ -109,4 +109,22 @@ public final class Bodies {
             }
         }
     }
+
+    /** Mass Resurrection: every fallen soldier of this side within reach stands up at once, at half health. Returns how many. */
+    public static int raise(ServerWorld w, net.minecraft.util.math.Vec3d at, double far, int faction, UUID owner) {
+        int n = 0;
+        for (Body b : new ArrayList<>(all)) {
+            if (b.faction != faction || !java.util.Objects.equals(b.owner, owner) || b.at.getSquaredDistance(at.x, at.y, at.z) > far * far || n >= 40) continue;
+            WarriorEntity up = DowCraft.WARRIOR.create(w);
+            up.refreshPositionAndAngles(b.at.getX() + 0.5, b.at.getY(), b.at.getZ() + 0.5, 0, 0);
+            up.setup(b.faction, b.army, b.slot, b.owner);
+            if (b.owner == null) up.setHome(b.at);
+            w.spawnEntity(up);
+            up.setHealth(up.getMaxHealth() * 0.5f);
+            w.spawnParticles(ParticleTypes.ELECTRIC_SPARK, b.at.getX() + 0.5, b.at.getY() + 1, b.at.getZ() + 0.5, 20, 0.3, 0.8, 0.3, 0.05);
+            all.remove(b);
+            n++;
+        }
+        return n;
+    }
 }

@@ -590,8 +590,14 @@ public final class Match {
         MatchSettings m = settings();
         if (from >= 0) n *= (float) m.get(mine(from) ? WorldOption.MY_HIT : WorldOption.FOE_HIT);
         if (to >= 0) n /= (float) Math.max(0.1, m.get(mine(to) ? WorldOption.MY_TOUGH : WorldOption.FOE_TOUGH));
+        // UA's retaliation (Act of Faith: Divine Retribution): a share of the hit goes back to whoever dealt it
+        if (!striking && by instanceof LivingEntity back && back != victim && back.isAlive()) {
+            double share = gg.dowcraft.apoc.kit.Buffs.add(victim.getUuid(), ranged ? "retaliation_ranged_modifier" : "retaliation_modifier") / 100;
+            if (share > 0 && n > 0) { striking = true; try { back.damage(victim.getDamageSources().thorns(victim), (float) (n * Math.min(1, share))); } finally { striking = false; } }
+        }
         return gg.dowcraft.apoc.kit.Buffs.keep(victim, n);
     }
+    private static boolean striking;
 
     /** Does somebody real play this army? The walking commanders are players to Minecraft too. */
     public static boolean mine(int faction) {

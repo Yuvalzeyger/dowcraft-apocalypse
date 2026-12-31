@@ -110,6 +110,12 @@ public final class Launch {
         if (!p.isCreative() && c != null) { c.bankReq -= req; c.bankPow -= pow; DowWorld.state(p.getServer()).markDirty(); }
         Cast.start(s, a, null, spot, s.faction());
         if (spot != null && superweapon(a) && a.radius() >= 6) strikes.add(new Strike(p.getServerWorld(), spot, a, s.getUuid(), s.faction(), p.getServerWorld().getTime() + (long) (Math.max(3, a.delay()) * 20)));
+        if (spot != null && superweapon(a) && a.radius() >= 6) {
+            // as in UA, everybody hears that one is on its way; whoever stands near where it lands is told where
+            String what = a.name().replaceFirst("^Superweapon: ", "");
+            Hud.cue(p.getServer(), "Superweapon launched", p.getName().getString() + ": " + what, "warning");
+            for (ServerPlayerEntity q : p.getServer().getPlayerManager().getPlayerList()) if (q != p && q.getWorld() == p.getWorld() && q.squaredDistanceTo(spot) < 200 * 200) q.sendMessage(net.minecraft.text.Text.literal(p.getName().getString() + " has launched: " + what + ". It lands at " + (int) spot.x + ", " + (int) spot.z + ". Get away from there!").formatted(Formatting.RED), false);
+        }
         cool.put(s.getUuid() + "|" + a.id(), recharge(a) * 20);
         if (womd(a)) boost.put(s.faction(), p.getServerWorld().getTime() + (long) (Math.max(60, a.duration()) * 20));
         return say(p, a.name() + (spot == null ? ": done." : " is on its way to " + (int) spot.x + ", " + (int) spot.z + "."), Formatting.GOLD);

@@ -57,7 +57,7 @@ final class Press {
         if (t == 5) {
             p.changeGameMode(net.minecraft.world.GameMode.CREATIVE);
             todo = new ArrayList<>();
-            for (Sheets.RoleRow r : Sheets.ROLES) if (r.tier().equals("commander")) for (Ability a : Ability.active(r.ebps())) todo.add(new Case(r, a, side(r.faction())));
+            for (Sheets.RoleRow r : Sheets.ROLES) if (r.tier().equals("commander")) for (Ability a : Ability.active(r.ebps())) if (a.name().toLowerCase().contains(System.getProperty("apoc.only", "").toLowerCase())) todo.add(new Case(r, a, side(r.faction())));
             log("commanders' pressed abilities to try: {}", todo.size());
         }
         if (todo == null || t < 10) return;
@@ -88,6 +88,7 @@ final class Press {
             log((misfit ? "(no dummy of the kind it works on) " : "") + (shaken ? "(shook the foe's morale) " : "") + "{}{} | {} | {} r{} on {} | UA damage {}-{} lasts {} s recharge {} s | foe -{}{} | changes on: {}{}{}{}{}{}", nothing ? "!! NOTHING " : noHurt ? "!! NO DAMAGE " : "", l.c.r.id(), a.name(), a.act(), a.radius(), a.filter(),
                 (int) a.least(), (int) a.most(), a.duration(), a.recharge(), String.format("%.1f", hurt), l.foe.isAlive() ? "" : " dead", buffFoe ? "foe " : "", buffPal ? "friend " : "", buffMe ? "himself " : "", !buffFoe && !buffPal && !buffMe ? "nobody" : "",
                 spawns ? " | leaves something behind" : "", (lost.isEmpty() ? "" : " | UA EFFECTS THE MOD LACKS: " + lost) + (nothing || noHurt ? " | WHY? foe armour " + l.armour + " only " + a.only() + " chain " + ch.stream().map(Ability::id).toList() + " types " + types + " pierce " + a.pierce().size() + " shot " + a.shot() + " spawns " + a.spawns() : ""));
+            if (a.changes().stream().anyMatch(g2 -> g2.type().equals("health_resurrect_modifier"))) log("bodies on the field after {}: {} | soldiers standing near him {}", a.name(), gg.dowcraft.apoc.world.Bodies.count(), w.getEntitiesByClass(WarriorEntity.class, l.me.getBoundingBox().expand(8), x -> x.isAlive() && x != l.me && x != l.foe).size());
             l.me.discard(); l.foe.discard(); l.pal.discard();
         }
         if (live.isEmpty() && at < todo.size()) {
@@ -116,7 +117,10 @@ final class Press {
                 l.pal = man(w, palRow, q.f, p.getUuid(), x - 3, y, z);
                 l.me.setHealth(Math.max(1, l.me.getMaxHealth() * 0.5f)); l.pal.setHealth(Math.max(1, l.pal.getMaxHealth() * 0.5f));
                 l.foeHp = l.foe.getHealth(); l.palHp = l.pal.getHealth(); l.meHp = l.me.getHealth();
-                LivingEntity target = q.a.kind() ? l.pal : l.foe;
+                boolean raises = q.a.changes().stream().anyMatch(g2 -> g2.type().equals("health_resurrect_modifier"));
+                if (raises) { l.pal.kill(); log("bodies on the field before {}: {}", q.a.name(), gg.dowcraft.apoc.world.Bodies.count()); }
+                LivingEntity target = q.a.kind() ? l.me : l.foe;
+                if (!raises && q.a.kind()) target = l.pal;
                 Vec3d spot = q.a.aimed() || q.a.ground() ? target.getPos() : null;
                 try { Cast.start(l.me, q.a, q.a.self() ? l.me : target, spot, q.f); } catch (RuntimeException e) { log("!! CRASH {} {} {}", q.r.id(), q.a.name(), e.toString()); }
                 float wait = 0; for (Ability y2 : chain(q.a)) wait += y2.delay();

@@ -20,4 +20,11 @@ public abstract class WarriorLooksMixin {
         l.add(UaUnits.face);
         return l;
     }
+
+    /** Your own hidden soldiers are drawn for you: only the enemy must not see them. */
+    @ModifyExpressionValue(method = "render(Lgg/dowcraft/entity/WarriorEntity;FFLnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider;I)V",
+        at = @At(value = "INVOKE", target = "Lgg/dowcraft/entity/WarriorEntity;isInvisible()Z", remap = true))
+    private boolean apoc$mine(boolean hidden, @Local(argsOnly = true) WarriorEntity e) {
+        return hidden && e.faction() != gg.dowcraft.client.DowCraftClient.myFaction;
+    }
 }

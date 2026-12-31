@@ -3,6 +3,14 @@
 Newest first. "Tested" means an automatic test on the build machine unless it says "seen in the game".
 Most of this has had very little real play; see ROADMAP.md for what is known to be weak.
 
+## 0.37.0 (31 Dec 2026)
+- Necron Lords' Mass Resurrection raises the fallen around them.
+- A superweapon you launch is announced to everyone, and players near the target are told where it lands.
+- Computer armies aim their superweapons where the blast catches the most, not always at the base.
+- "Protect the village": the village lies behind the base as seen from the other armies, not always on the same side.
+- Abilities that switch production off stop a building's training. Retaliation gives a share of each hit back to the attacker.
+- Your own hidden soldiers are drawn for you; only the enemy cannot see them.
+
 ## 0.36.0 (31 Dec 2026)
 - Fixed: abilities that happen in one instant (Target Acquired, Krak Grenades, Melta Bombs, Haywire, Assassin's Touch, Chains of Torment and more) did nothing at all.
 - All 337 abilities that commanders can press were tried once by a test. Effects from UA that were missing now work: morale that comes back faster or slower, squads that cannot lose morale, no jumping while held, faster or slower firing, accuracy changes, less ranged damage taken, and vehicles whose weapons are switched off.

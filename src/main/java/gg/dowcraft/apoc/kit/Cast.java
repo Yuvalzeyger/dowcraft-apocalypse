@@ -271,6 +271,12 @@ public final class Cast {
             w.playSound(null, by.getBlockPos(), voice(a), SoundCategory.PLAYERS, 0.9f, 0.9f + w.random.nextFloat() * 0.2f);
             if (to != null && to.squaredDistanceTo(by.getPos()) > 4) line(w, by.getEyePos(), to, a);
         }
+        if (a.changes().stream().anyMatch(c -> c.type().equals("health_resurrect_modifier"))) {
+            Census.Rec me = Census.get(by.getUuid());
+            java.util.UUID own = by instanceof ServerPlayerEntity sp ? sp.getUuid() : by instanceof WarriorEntity we ? we.owner() : by instanceof VehicleEntity ve ? ve.owner() : me == null ? null : me.owner;
+            int up = gg.dowcraft.apoc.world.Bodies.raise(w, to != null ? to : by.getPos(), Math.max(8, a.radius()), side, own);
+            if (by instanceof ServerPlayerEntity sp) sp.sendMessage(Text.literal(up == 0 ? "Nobody of yours lies here." : up + " rise again.").formatted(up == 0 ? Formatting.YELLOW : Formatting.GREEN), true);
+        }
         if (!a.child().isEmpty()) { Ability c = Ability.get(a.child()); if (c != null && c != a) start(by, c, target, at, side, depth + 1, r.start); }
         if (!a.spawns().isEmpty()) spawn(by, a, to == null ? by.getPos() : to, side, depth, r.start);
     }

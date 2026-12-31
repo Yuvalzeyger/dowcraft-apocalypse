@@ -1058,6 +1058,20 @@ public final class Commander {
 
     public static void unlearn(int f, String id) { Army a = armies.get(f); if (a != null && a.tech.remove(id)) { a.risen.remove(id); gg.dowcraft.apoc.tech.Tech.changed(); } }
 
+    /** Where a blast of this size catches the most of that enemy within 300 blocks of his base: buildings count three, vehicles two, soldiers one. */
+    static BlockPos thickest(BlockPos base, int f, double radius) {
+        List<gg.dowcraft.apoc.world.Census.Rec> l = new ArrayList<>();
+        for (gg.dowcraft.apoc.world.Census.Rec r : gg.dowcraft.apoc.world.Census.all()) if (r.faction == f && base.getSquaredDistance(r.x, base.getY(), r.z) < 300 * 300) l.add(r);
+        BlockPos best = base;
+        double most = 0;
+        for (gg.dowcraft.apoc.world.Census.Rec c : l) {
+            double sum = 0;
+            for (gg.dowcraft.apoc.world.Census.Rec r : l) if ((r.x - c.x) * (r.x - c.x) + (r.z - c.z) * (r.z - c.z) < radius * radius) sum += r.kind == gg.dowcraft.apoc.world.Census.Kind.BUILDING ? 3 : r.kind == gg.dowcraft.apoc.world.Census.Kind.VEHICLE ? 2 : 1;
+            if (sum > most) { most = sum; best = BlockPos.ofFloored(c.x, c.y, c.z); }
+        }
+        return best;
+    }
+
     static BlockPos target(ServerWorld w, DowState st, int f) {
         if (!players(st).contains(f)) return heart(st, f);
         for (DowState.Choice c : st.choices.values()) if (c.faction == f) for (BlockPos b : c.bases) if (w.isChunkLoaded(b) && w.getClosestPlayer(b.getX(), b.getY(), b.getZ(), 220, false) != null) return gg.dowcraft.apoc.kit.Fortress.instead(b);
@@ -1152,6 +1166,7 @@ public final class Commander {
         if (clock < a.doomAt) return;
         BlockPos goal = target(w, st, a.focus);
         if (goal == null) return;
+        goal = thickest(goal, a.focus, Math.max(12, sw.radius()));
         double[] k = sw.cost();
         if (!pay(a, k[0], k[1])) return;
         a.doomAt = clock + (long) gg.dowcraft.apoc.world.Launch.recharge(sw);

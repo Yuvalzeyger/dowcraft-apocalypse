@@ -65,7 +65,15 @@ public final class Wards {
     private static void found(NbtCompound n, int faction, BlockPos base) {
         if (n.contains("f" + faction)) return;
         NbtCompound v = new NbtCompound();
-        v.putInt("n", FOLK); v.putInt("x", base.getX() - 96); v.putInt("z", base.getZ() + 6); v.putBoolean("made", false);
+        // behind the base as seen from the other armies; with nobody else known yet, a side picked by the base's own place
+        double ox = 0, oz = 0; int others = 0;
+        if (Match.server() != null) for (gg.dowcraft.world.DowState.Choice c : gg.dowcraft.world.DowWorld.state(Match.server()).choices.values()) if (c.faction != faction && c.hq != null) { ox += c.hq.getX(); oz += c.hq.getZ(); others++; }
+        if (Match.server() != null) for (gg.dowcraft.world.DowState.Base o : gg.dowcraft.world.DowWorld.state(Match.server()).bases) if (o.faction != faction && !o.defeated && !o.settlement) { ox += o.pos.getX(); oz += o.pos.getZ(); others++; }
+        double dx, dz;
+        if (others > 0 && Math.hypot(base.getX() - ox / others, base.getZ() - oz / others) > 8) { dx = base.getX() - ox / others; dz = base.getZ() - oz / others; }
+        else { double turn = Math.floorMod(base.getX() * 31L + base.getZ() * 17L, 360) * Math.PI / 180; dx = Math.cos(turn); dz = Math.sin(turn); }
+        double len = Math.hypot(dx, dz);
+        v.putInt("n", FOLK); v.putInt("x", base.getX() + (int) Math.round(dx / len * 96)); v.putInt("z", base.getZ() + (int) Math.round(dz / len * 96)); v.putBoolean("made", false);
         n.put("f" + faction, v);
         if (!useless(faction) || Match.server() == null) return;
         // their village is of no use to them: they start richer instead

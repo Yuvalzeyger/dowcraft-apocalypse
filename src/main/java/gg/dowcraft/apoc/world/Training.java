@@ -26,6 +26,7 @@ import net.minecraft.util.math.BlockPos;
 /** Units on their way out of a building. Times come from UA: one soldier's time, for each soldier of the squad. */
 public final class Training {
     private static final class Job {
+        boolean jam;
         UUID player;
         boolean vehicle;
         int faction, army, row;
@@ -155,6 +156,9 @@ public final class Training {
             Job j = it.next();
             if (!busy.add(j.player + j.building)) continue;
             if (Biomass.stall(j.player, server)) continue;
+            // UA's "production switched off" (Gaze of Murder, the Tzeentch rituals, Bio-Electric Field): a building under it stands still
+            if (server.getTicks() % 10 == 0) j.jam = !server.getOverworld().getEntitiesByClass(gg.dowcraft.entity.StructureEntity.class, new net.minecraft.util.math.Box(j.at).expand(6), s -> gg.dowcraft.apoc.kit.Buffs.flag(s.getUuid(), "enable_production") < 0).isEmpty();
+            if (j.jam) continue;
             j.left -= gg.dowcraft.apoc.kit.Bless.ahead(j, gg.dowcraft.apoc.kit.Bless.workAt(j.at));
             if (--j.left > 0) continue;
             ServerPlayerEntity p = server.getPlayerManager().getPlayer(j.player);
